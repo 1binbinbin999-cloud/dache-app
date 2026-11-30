@@ -1,7 +1,7 @@
-# 大车 APP 打包：Android APK，v0.1.6（只做安卓；Windows 版这次不构建、不发版）
+# 大车 APP 打包：Android APK，v0.1.7（只做安卓；Windows 版这次不构建、不发版）
 # 触发：android/、web/、windows/ 或本文件有推送时跑；也可手动跑（Actions 页 workflow_dispatch）。
-# 注意：版本号 v0.1.6 在本文件里写死（release job 的 tag_name 与文件名）。
-# 下一版发版时，把 v0.1.6 / dache-0.1.6.* / versionCode 一起改掉。
+# 注意：版本号 v0.1.7 在本文件里写死（release job 的 tag_name 与文件名）。
+# 下一版发版时，把 v0.1.7 / dache-0.1.7.* / versionCode 一起改掉。
 name: dache-app
 
 on:
@@ -52,12 +52,12 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease --stacktrace
       - name: Stage APK
-        run: cp android/app/build/outputs/apk/release/app-release.apk dache-0.1.6.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk dache-0.1.7.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: dache-0.1.6.apk
-          path: dache-0.1.6.apk
+          name: dache-0.1.7.apk
+          path: dache-0.1.7.apk
           if-no-files-found: error
 
   release:
@@ -69,14 +69,14 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           path: dist
-      - name: Create Release v0.1.6
+      - name: Create Release v0.1.7
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.6
-          name: 大车 v0.1.6
+          tag_name: v0.1.7
+          name: 大车 v0.1.7
           body: |
-            大车 v0.1.6（安卓）：新图标——浅色抽象无汉字（黑角已修）；实验室大档同步（换手率/量比/委比/区间/明天开盘粗分档）。
+            大车 v0.1.7（安卓）：实验室同步预览版改动——细档缩减（换手率 5 档、量比 4 档、委比 4 档）、涨跌停密码变暗（跌停：大档减数量、细档整格暗）、自动组合榜单与条件匹配度隐藏（代码保留）、密码格布局按上传数据分配后冻结。
             首次打开需设置密码（至少 8 位）与恢复码（由你自己定）；以后每次进入都要输密码；同步需在首次设置里粘贴 dache-sync 令牌（可跳过）。
-            安装：下载 APK 安装（需允许安装未知来源应用）；已装 v0.1.5 的直接覆盖安装，记录不丢。
+            安装：下载 APK 安装（需允许安装未知来源应用）；已装 v0.1.6 的直接覆盖安装，记录不丢。
           files: |
-            dist/dache-0.1.6.apk/dache-0.1.6.apk
+            dist/dache-0.1.7.apk/dache-0.1.7.apk
