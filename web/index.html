@@ -146,6 +146,36 @@ video{width:100%;max-width:560px;border-radius:10px;background:#000}
 .stat-row{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0}
 .stat-row b{font-family:var(--serif);font-size:1.5rem}
 footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:var(--dim);font-size:.85rem}
+/* ===== 汇率卡 · 五列静态 + 换算常驻（GPT 第三版） ===== */
+.fx-card { padding: 7px 10px !important; margin: 0; background: #0a0f1e; border: 1px solid rgba(212,175,55,.15); border-radius: 9px; box-shadow: none; display: flex; flex-direction: column; gap: 3px; }
+.fx-topline { display: flex; align-items: center; gap: 7px; height: 20px; }
+.fx-title { font-family: var(--serif); color: #d4af37; font-size: .86rem; white-space: nowrap; }
+.fx-topline .tag { padding: 0; font-size: .61rem; background: none; color: var(--dim); }
+.fx-topline #fx-refresh { margin-left: auto; padding: 0 5px; min-height: 20px; font-size: .85rem; background: none; border: none; color: #d4af37; }
+.fx-ticker { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; width: 100%; margin: 2px 0; padding: 0; overflow: visible; }
+.fx-ticker .fx-row { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1px; min-width: 0; padding: 3px 1px; margin: 0; border: none; border-right: 1px solid rgba(212,175,55,.12); }
+.fx-ticker .fx-row:last-child { border-right: none; }
+.fx-ticker .fx-name { min-width: 0; font-size: .63rem; font-weight: 500; color: var(--dim); white-space: nowrap; }
+.fx-ticker .fx-code { display: none; }
+.fx-ticker .fx-val { margin: 0; text-align: center; font-size: .70rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fx-ticker .fx-val b { color: #d4af37; font-size: .76rem; font-weight: 650; }
+.fx-converter { display: block; margin-top: 2px; padding-top: 5px; border-top: 1px solid rgba(212,175,55,.12); }
+.fx-controls { display: flex; align-items: center; gap: 5px; }
+.fx-controls input { flex: 1 1 0; min-width: 0; width: 0; height: 28px; padding: 3px 7px; font-size: .75rem; }
+.fx-controls select { flex: 0 0 54px; width: 54px; height: 28px; padding: 2px; font-size: .70rem; }
+.fx-controls #fx-dir { flex: 0 0 auto; height: 28px; padding: 2px 7px; font-size: .65rem; white-space: nowrap; }
+.fx-result { margin: 3px 0 0; min-height: 13px; font-size: .73rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.fx-result b { color: #d4af37; font-size: .80rem; }
+.fx-meta { margin: 1px 0 0; font-size: .57rem; line-height: 1.1; opacity: .5; }
+@media (max-width: 360px) {
+  .fx-card { padding: 6px 7px !important; }
+  .fx-ticker .fx-name { font-size: .58rem; }
+  .fx-ticker .fx-val { font-size: .63rem; }
+  .fx-ticker .fx-val b { font-size: .68rem; }
+  .fx-controls { gap: 3px; }
+  .fx-controls #fx-dir { padding: 2px 5px; font-size: .60rem; }
+}
+
 </style>
 <style>
 /* ---------- 看着吧实验室（作用域限定在本视图内，不影响解卦） ---------- */
@@ -528,6 +558,32 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
   <div style="max-width:28rem;margin:48px auto 0">
     <h1 class="serif" style="text-align:center">大车</h1>
     <p class="dim small" style="text-align:center">每次进入都要输密码。密码与恢复码只用来在本机派生密钥，不会上传，也不会以明文存下来。</p>
+    <section class="card fx-card" id="fx-card" aria-label="实时汇率" style="margin-bottom:12px">
+      <div class="fx-topline">
+        <b class="serif fx-title">实时汇率</b>
+        <span id="fx-state" class="tag">加载中</span>
+        <button class="btn small" id="fx-refresh" type="button">↻</button>
+      </div>
+      <div id="fx-body" class="fx-ticker">
+        <p class="dim">正在获取汇率…</p>
+      </div>
+      <div class="fx-converter">
+        <div class="fx-controls">
+          <input id="fx-amt" type="number" inputmode="decimal" min="0" step="any" placeholder="金额" />
+          <select id="fx-cur" aria-label="选择币种">
+            <option value="USD">美元</option>
+            <option value="EUR">欧元</option>
+            <option value="JPY">日元</option>
+            <option value="HKD">港币</option>
+            <option value="GBP">英镑</option>
+          </select>
+          <button class="btn" id="fx-dir" type="button">外币→人民币</button>
+        </div>
+        <p id="fx-result" class="fx-result">输入金额即可换算。</p>
+      </div>
+      <p id="fx-meta" class="fx-meta small dim"></p>
+    </section>
+
     <!-- 首次设置 -->
     <div id="lock-setup" class="card hidden">
       <h2 style="margin-top:0">首次设置</h2>
@@ -789,7 +845,7 @@ function nowISO(){ return new Date().toISOString(); }
 function fmtTime(iso){ if(!iso) return "暂无"; var d=new Date(iso); return isNaN(d.getTime())?"暂无":d.toLocaleString("zh-CN",{hour12:false}); }
 function uid(){ return Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4); }
 
-var APP_VERSION = "0.1.7";
+var APP_VERSION = "0.1.8";
 var VERSION_URL = "https://raw.githubusercontent.com/1binbinbin999-cloud/dache-app/main/version.json";
 var LS_REC = "dache.readings", LS_DEL = "dache.deleted", LS_SYNC = "dache.sync";
 var VAULT_KEY = "dache.vault", TOKEN_KEY = "dache.token";
@@ -1293,6 +1349,146 @@ function autoSync(){
 }
 window.autoSync = autoSync;
 $("ver-top").textContent = APP_VERSION;
+
+/* ================= 实时汇率（登录界面·登录前密码页，免登录） =================
+   数据源：Frankfurter 优先，失败换 open.er-api.com；均为免费免 key。
+   接口返回 base=CNY 的 rates：rates[X] 表示 1 人民币 = X 外币。
+   牌价换算：1 外币 = 1/rates[X] 人民币；日元按 100 日元计。
+   拉不到时显示 localStorage 里的上次缓存并标明时间；没有缓存就写「暂无数据」，不编数字。 */
+var LS_FX = "dache.fx";
+var FX_CURS = [
+  {code:"USD", name:"美元", unit:1},
+  {code:"EUR", name:"欧元", unit:1},
+  {code:"JPY", name:"日元", unit:100},
+  {code:"HKD", name:"港币", unit:1},
+  {code:"GBP", name:"英镑", unit:1}
+];
+var FX_NAMES = {USD:"美元", EUR:"欧元", JPY:"日元", HKD:"港币", GBP:"英镑"};
+var fxData = null;      // {rates:{...}, date:"", fetchedAt:ISO, source:""}
+var fxFromCache = false;
+var fxDir = "toCNY";    // toCNY：外币→人民币；toFX：人民币→外币
+var fxBusy = false;
+var fxLoading = false; // P1：加载进行中标志，加载时 fxRender 显示“加载中”而不是“暂无数据”
+
+function fxNum(n, dec){ return Number(n).toLocaleString("zh-CN", {minimumFractionDigits:dec, maximumFractionDigits:dec}); }
+
+function fxRender(){
+  var body = $("fx-body"), state = $("fx-state"), meta = $("fx-meta");
+  if (!fxData || !fxData.rates){
+    if (fxLoading){
+      body.innerHTML = '<p class="dim" style="margin:8px 0 0">加载中…</p>';
+      state.textContent = "加载中";
+      meta.textContent = "正在拉取汇率，请稍候。";
+    } else {
+      body.innerHTML = '<p class="dim" style="margin:8px 0 0">暂无数据</p>';
+      state.textContent = "暂无数据";
+      meta.textContent = "暂时拉不到汇率，也没有上次的缓存。点「刷新」再试。";
+    }
+  } else {
+    var html = "";
+    FX_CURS.forEach(function(c){
+      var r = fxData.rates[c.code];
+      if (!(r > 0)) return;
+      var cny = c.unit / r;
+      html += '<div class="fx-row"><span class="fx-name">'+esc(c.name)+'</span>'
+        + '<span class="fx-code">'+esc(c.code)+'</span>'
+        + '<span class="fx-val"><b>'+fxNum(cny,4)+'</b>'+(c.unit > 1 ? '<span class="dim">/'+c.unit+'</span>' : '')+'</span></div>';
+    });
+    body.innerHTML = html || '<p class="dim" style="margin:8px 0 0">暂无数据</p>';
+    var updating = fxLoading && fxFromCache; // N1：有缓存且正在拉取时显示“更新中”，不闪“离线缓存”
+    state.textContent = updating ? "更新中" : (fxFromCache ? "离线缓存" : "实时");
+    var t = "更新时间："+fmtTime(fxData.fetchedAt);
+    if (fxData.date) t += " · 牌价日期 "+fxData.date;
+    if (updating) t += " · 正在更新…";
+    else if (fxFromCache) t += " · 当前离线，显示上次拉到的数据";
+    if (fxData.source) t += " · 数据源 "+fxData.source;
+    meta.textContent = t;
+  }
+  fxConvert();
+}
+
+function fxConvert(){
+  var out = $("fx-result");
+  var amt = parseFloat($("fx-amt").value);
+  var code = $("fx-cur").value;
+  if (!fxData || !fxData.rates || !(fxData.rates[code] > 0)){
+    out.textContent = "暂无汇率数据，无法换算。";
+    return;
+  }
+  if (!(amt >= 0) || $("fx-amt").value === ""){
+    out.textContent = "输入金额即可换算。";
+    return;
+  }
+  var r = fxData.rates[code];
+  if (fxDir === "toCNY"){
+    out.innerHTML = fxNum(amt,2)+" "+esc(FX_NAMES[code])+" ≈ <b>"+fxNum(amt / r, 2)+"</b> 人民币";
+  } else {
+    var dec = code === "JPY" ? 0 : 2;
+    out.innerHTML = fxNum(amt,2)+" 人民币 ≈ <b>"+fxNum(amt * r, dec)+"</b> "+esc(FX_NAMES[code]);
+  }
+}
+
+var FX_TIMEOUT_MS = 6000; // P2：单次请求超时 6 秒；主源与备用源各算一次，超时后 abort，走 catch 降级
+async function fxFetchOne(url, parse){
+  var ctrl = new AbortController();
+  var timer = setTimeout(function(){ ctrl.abort(); }, FX_TIMEOUT_MS);
+  try{
+    var res = await fetch(url, {cache:"no-store", signal:ctrl.signal});
+    if (!res.ok) throw new Error("HTTP "+res.status);
+    var j = await res.json();
+    var p = parse(j);
+    FX_CURS.forEach(function(c){ if (!(p.rates[c.code] > 0)) throw new Error("缺少 "+c.code+" 汇率"); });
+    return p;
+  }finally{
+    clearTimeout(timer);
+  }
+}
+async function fxLoad(){
+  if (fxBusy) return;
+  fxBusy = true;
+  fxLoading = true;
+  var btn = $("fx-refresh"); btn.disabled = true; btn.textContent = "刷新中…";
+  try{
+    var p;
+    try{
+      p = await fxFetchOne("https://api.frankfurter.dev/v1/latest?base=CNY&symbols=USD,EUR,JPY,HKD,GBP",
+        function(j){ return {rates:j.rates, date:j.date||"", source:"Frankfurter"}; });
+    }catch(e1){
+      p = await fxFetchOne("https://open.er-api.com/v6/latest/CNY",
+        function(j){ return {rates:j.rates, date:"", source:"ExchangeRate-API"}; });
+    }
+    fxData = {rates:p.rates, date:p.date, source:p.source, fetchedAt:nowISO()};
+    fxFromCache = false;
+    lsSet(LS_FX, fxData);
+  }catch(e){
+    if (!fxData){
+      var cached = lsGet(LS_FX);
+      if (cached && cached.rates){ fxData = cached; fxFromCache = true; }
+    } else {
+      fxFromCache = true;
+    }
+  }finally{
+    fxBusy = false;
+    fxLoading = false;
+    btn.disabled = false; btn.textContent = "刷新";
+    fxRender();
+  }
+}
+(function initFx(){
+  var cached = lsGet(LS_FX);
+  if (cached && cached.rates){ fxData = cached; fxFromCache = true; }
+  $("fx-refresh").addEventListener("click", fxLoad);
+  $("fx-amt").addEventListener("input", fxConvert);
+  $("fx-cur").addEventListener("change", fxConvert);
+  $("fx-dir").addEventListener("click", function(){
+    fxDir = fxDir === "toCNY" ? "toFX" : "toCNY";
+    this.textContent = fxDir === "toCNY" ? "外币 → 人民币" : "人民币 → 外币";
+    fxConvert();
+  });
+  fxLoad();   // P1：先启动加载（同步置 fxLoading=true），再渲染，首帧即“加载中”
+  fxRender();
+})();
+
 </script>
 
 <script>
