@@ -279,35 +279,63 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
       .fmt-actions { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
       .fmt-note { color: var(--dim); font-size: 12.5px; }
 
-      /* 七位密码 */
-      .var-block { padding: 13px 0; border-bottom: 1px solid var(--line); }
-      .var-block:first-child { padding-top: 2px; }
-      .var-block:last-of-type { border-bottom: 0; }
-      .var-head { display: flex; align-items: baseline; gap: 9px; margin-bottom: 8px; flex-wrap: wrap; }
+      /* 九位密码：方案 A 九宫分区——每位是独立操作区，靠固定身份色区分（编号、左侧身份线、选中态），不铺大面积背景色 */
+      .var-block {
+        background: #10182A;
+        border-left: 3px solid #34415D;
+        border-radius: 10px;
+        padding: 10px 10px 12px;
+        margin-bottom: 10px;
+      }
+      .var-block:last-of-type { margin-bottom: 0; }
+      .var-head { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; flex-wrap: wrap; }
       .var-no {
         font-family: "Noto Serif SC", serif;
         font-weight: 700;
+        font-size: 14px;
+        line-height: 1;
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        white-space: nowrap;
         color: var(--gold);
-        font-size: 15px;
-        border: 1px solid var(--gold);
-        border-radius: 6px;
-        padding: 0 7px;
-        line-height: 1.7;
+        background: rgba(217, 180, 92, .18);
+        border: 1px solid rgba(217, 180, 92, .45);
+        border-radius: 8px;
+        padding: 0 8px;
         flex: none;
       }
       .var-name { font-weight: 700; font-size: 16px; }
       .var-note { color: var(--dim); font-size: 12.5px; }
-      .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+      /* 细档行铺满整行：桌面用等宽网格（列数按每位档位个数写死，静态不随点选变），格子不再缩在左边留白 */
+      .chip-row { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); gap: 8px 9px; }
+      .chip-row .chip { min-width: 0; }
+      .chip-row[data-var="mkt"] { --cols: 3; }
+      .chip-row[data-var="grp"] { --cols: 4; }
+      .chip-row[data-var="bin"] { --cols: 6; }
+      .chip-row[data-var="hs"] { --cols: 6; }
+      .chip-row[data-var="lb"] { --cols: 5; }
+      .chip-row[data-var="wb"] { --cols: 5; }
+      .chip-row[data-var="nwb"] { --cols: 3; }
+      .chip-row[data-var="pb"] { --cols: 6; }
+      .chip-row[data-var="op"] { --cols: 3; }
+      /* 手机：改回按内容定宽的弹性行，行内拉伸铺满，长标签格自动独占一行，不溢出 */
+      @media screen and (max-width: 480px) {
+        .chip-row { display: flex; flex-wrap: wrap; }
+        .chip-row .chip { flex: 1 1 auto; }
+      }
       /* 格子尺寸在读到数据时按这份数据分配一次（数量槽宽 --nch 由 renderVars 按总条数位数设定），
          分配完就冻结：数量怎么变、选没选中，格子大小都不动，整行不重新折行，下面的内容不跳；
          重新上传新表时按新数据重新分配。格子高度固定、选中只变色不加粗 */
       .chip {
         border: 1px solid var(--line);
-        background: var(--card2);
-        color: var(--ink2);
-        border-radius: 999px;
+        background: #182238;
+        color: #C9C2AB;
+        border-radius: 10px;
         padding: 6px 13px;
-        height: 40px;
+        height: 44px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -355,6 +383,63 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
       .big-chip[aria-pressed="true"]:hover { background: #292a27; border-color: #c9ab5e; }
       .big-chip.zero { opacity: .5; }
 
+      /* 九位固定身份色（VARS 顺序即第 1–9 位）：只用在编号、左侧身份线和选中态上。
+         .var-block 没有 data-var 属性，用 #varBlocks 内 nth-of-type(1–9) 定位；选中只变色、不加粗、不改尺寸 */
+      #varBlocks .var-block:nth-of-type(1) { border-left-color: #6F9BCB; }
+      #varBlocks .var-block:nth-of-type(1) .var-no { background: rgba(111,155,203,.18); color: #6F9BCB; border-color: rgba(111,155,203,.45); }
+      #varBlocks .var-block:nth-of-type(1) .chip[aria-pressed="true"],
+      #varBlocks .var-block:nth-of-type(1) .big-chip[aria-pressed="true"] { background: #6F9BCB; border-color: #6F9BCB; color: #101522; }
+      #varBlocks .var-block:nth-of-type(1) .big-chip[aria-pressed="true"] .big-range,
+      #varBlocks .var-block:nth-of-type(1) .big-chip[aria-pressed="true"] .big-n { color: #101522; }
+      #varBlocks .var-block:nth-of-type(2) { border-left-color: #8EAB83; }
+      #varBlocks .var-block:nth-of-type(2) .var-no { background: rgba(142,171,131,.18); color: #8EAB83; border-color: rgba(142,171,131,.45); }
+      #varBlocks .var-block:nth-of-type(2) .chip[aria-pressed="true"],
+      #varBlocks .var-block:nth-of-type(2) .big-chip[aria-pressed="true"] { background: #8EAB83; border-color: #8EAB83; color: #101522; }
+      #varBlocks .var-block:nth-of-type(2) .big-chip[aria-pressed="true"] .big-range,
+      #varBlocks .var-block:nth-of-type(2) .big-chip[aria-pressed="true"] .big-n { color: #101522; }
+      #varBlocks .var-block:nth-of-type(3) { border-left-color: #63B4A9; }
+      #varBlocks .var-block:nth-of-type(3) .var-no { background: rgba(99,180,169,.18); color: #63B4A9; border-color: rgba(99,180,169,.45); }
+      #varBlocks .var-block:nth-of-type(3) .chip[aria-pressed="true"],
+      #varBlocks .var-block:nth-of-type(3) .big-chip[aria-pressed="true"] { background: #63B4A9; border-color: #63B4A9; color: #101522; }
+      #varBlocks .var-block:nth-of-type(3) .big-chip[aria-pressed="true"] .big-range,
+      #varBlocks .var-block:nth-of-type(3) .big-chip[aria-pressed="true"] .big-n { color: #101522; }
+      #varBlocks .var-block:nth-of-type(4) { border-left-color: #D0A15D; }
+      #varBlocks .var-block:nth-of-type(4) .var-no { background: rgba(208,161,93,.18); color: #D0A15D; border-color: rgba(208,161,93,.45); }
+      #varBlocks .var-block:nth-of-type(4) .chip[aria-pressed="true"],
+      #varBlocks .var-block:nth-of-type(4) .big-chip[aria-pressed="true"] { background: #D0A15D; border-color: #D0A15D; color: #101522; }
+      #varBlocks .var-block:nth-of-type(4) .big-chip[aria-pressed="true"] .big-range,
+      #varBlocks .var-block:nth-of-type(4) .big-chip[aria-pressed="true"] .big-n { color: #101522; }
+      #varBlocks .var-block:nth-of-type(5) { border-left-color: #A78ACB; }
+      #varBlocks .var-block:nth-of-type(5) .var-no { background: rgba(167,138,203,.18); color: #A78ACB; border-color: rgba(167,138,203,.45); }
+      #varBlocks .var-block:nth-of-type(5) .chip[aria-pressed="true"],
+      #varBlocks .var-block:nth-of-type(5) .big-chip[aria-pressed="true"] { background: #A78ACB; border-color: #A78ACB; color: #101522; }
+      #varBlocks .var-block:nth-of-type(5) .big-chip[aria-pressed="true"] .big-range,
+      #varBlocks .var-block:nth-of-type(5) .big-chip[aria-pressed="true"] .big-n { color: #101522; }
+      #varBlocks .var-block:nth-of-type(6) { border-left-color: #C98282; }
+      #varBlocks .var-block:nth-of-type(6) .var-no { background: rgba(201,130,130,.18); color: #C98282; border-color: rgba(201,130,130,.45); }
+      #varBlocks .var-block:nth-of-type(6) .chip[aria-pressed="true"],
+      #varBlocks .var-block:nth-of-type(6) .big-chip[aria-pressed="true"] { background: #C98282; border-color: #C98282; color: #101522; }
+      #varBlocks .var-block:nth-of-type(6) .big-chip[aria-pressed="true"] .big-range,
+      #varBlocks .var-block:nth-of-type(6) .big-chip[aria-pressed="true"] .big-n { color: #101522; }
+      #varBlocks .var-block:nth-of-type(7) { border-left-color: #7FA8C9; }
+      #varBlocks .var-block:nth-of-type(7) .var-no { background: rgba(127,168,201,.18); color: #7FA8C9; border-color: rgba(127,168,201,.45); }
+      #varBlocks .var-block:nth-of-type(7) .chip[aria-pressed="true"],
+      #varBlocks .var-block:nth-of-type(7) .big-chip[aria-pressed="true"] { background: #7FA8C9; border-color: #7FA8C9; color: #101522; }
+      #varBlocks .var-block:nth-of-type(7) .big-chip[aria-pressed="true"] .big-range,
+      #varBlocks .var-block:nth-of-type(7) .big-chip[aria-pressed="true"] .big-n { color: #101522; }
+      #varBlocks .var-block:nth-of-type(8) { border-left-color: #B69B65; }
+      #varBlocks .var-block:nth-of-type(8) .var-no { background: rgba(182,155,101,.18); color: #B69B65; border-color: rgba(182,155,101,.45); }
+      #varBlocks .var-block:nth-of-type(8) .chip[aria-pressed="true"],
+      #varBlocks .var-block:nth-of-type(8) .big-chip[aria-pressed="true"] { background: #B69B65; border-color: #B69B65; color: #101522; }
+      #varBlocks .var-block:nth-of-type(8) .big-chip[aria-pressed="true"] .big-range,
+      #varBlocks .var-block:nth-of-type(8) .big-chip[aria-pressed="true"] .big-n { color: #101522; }
+      #varBlocks .var-block:nth-of-type(9) { border-left-color: #8E9EB5; }
+      #varBlocks .var-block:nth-of-type(9) .var-no { background: rgba(142,158,181,.18); color: #8E9EB5; border-color: rgba(142,158,181,.45); }
+      #varBlocks .var-block:nth-of-type(9) .chip[aria-pressed="true"],
+      #varBlocks .var-block:nth-of-type(9) .big-chip[aria-pressed="true"] { background: #8E9EB5; border-color: #8E9EB5; color: #101522; }
+      #varBlocks .var-block:nth-of-type(9) .big-chip[aria-pressed="true"] .big-range,
+      #varBlocks .var-block:nth-of-type(9) .big-chip[aria-pressed="true"] .big-n { color: #101522; }
+
       .btn {
         border: 1px solid var(--line);
         background: var(--card2);
@@ -364,8 +449,29 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
         min-height: 2.5rem;
         font-size: 14.5px;
       }
-      .pwd-actions { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-      .pwd-string { color: var(--dim); font-size: 13.5px; }
+      /* 定住卡片展开内容：九位拆成结构化清单，两列排开一眼看清；未选（全部）的位整项淡化；变量名用该位身份色 */
+      .pwd-string {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2px 22px;
+        width: 100%;
+        font-size: 13.5px;
+      }
+      .pwd-string:empty { display: none; }
+      .pwd-item {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        padding: 4px 0;
+        border-bottom: 1px solid rgba(237, 228, 203, .07);
+        min-width: 0;
+      }
+      .pwd-item.is-all { opacity: .42; }
+      .pwd-k { font-weight: 700; flex: none; white-space: nowrap; }
+      .pwd-v { color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      @media screen and (max-width: 480px) {
+        .pwd-string { grid-template-columns: 1fr; }
+      }
 
       /* 结果 */
       .verdict {
@@ -373,6 +479,239 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
         border: 1px solid var(--gold);
         border-radius: var(--radius);
         padding: 18px;
+      }
+      /* 跟手细条：胜率（数字+信号灯）+ 定住 + 重置压成一行，置于实验室标题上方、钉在页面最顶部，实验室里滚到哪儿整条都跟着不动，点胜率跳到第三步完整结果 */
+      .lab-sticky {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        display: grid;
+        grid-template-columns: auto auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 8px 12px;
+        padding: 8px 12px;
+        background: rgba(13, 21, 38, .98);
+        border-bottom: 1px solid #35415A;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, .22);
+        color: #ede4cb;
+      }
+      /* 四个子元素各占固定一列：定住区为空隐藏时，重置也不会被挤位 */
+      .lab-sticky #lab-back { grid-column: 1; }
+      .lab-sticky .rate-sticky { grid-column: 2; }
+      .lab-sticky .pin-zone { grid-column: 3; }
+      .lab-sticky .reset-btn { grid-column: 4; }
+      /* 返回按钮低存在感：透明底、灰蓝边框 */
+      #lab-back {
+        background: transparent;
+        border-color: #34415D;
+        height: 35px;
+        min-height: 35px;
+        border-radius: 7px;
+      }
+      .rate-sticky {
+        flex: 0 0 auto;
+        width: auto;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        text-align: left;
+        padding: 0;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+        color: #ede4cb;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      /* 重置在细条行末尾：低对比度危险样式，不抢胜率的视觉焦点 */
+      .reset-btn {
+        flex: 0 0 auto;
+        padding: 5px 12px;
+        height: 35px;
+        min-height: 35px;
+        font-size: 13.5px;
+        background: #211A20;
+        border-color: #5A3940;
+        border-radius: 7px;
+      }
+      /* 上层：胜率与信号灯 */
+      .rate-sticky .rs-main {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-width: 0;
+      }
+      .rate-sticky .rs-primary {
+        display: flex;
+        align-items: baseline;
+        gap: 7px;
+        min-width: 0;
+      }
+      .rate-sticky .rs-rate {
+        font-family: "Noto Serif SC", serif;
+        font-size: 26px;
+        font-weight: 900;
+        line-height: 1;
+        letter-spacing: 0.5px;
+        color: #ede4cb;
+        text-shadow: none;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .rate-sticky .rs-cap {
+        font-family: "Noto Sans SC", sans-serif;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 2px;
+        color: rgba(237, 228, 203, 0.72);
+        white-space: nowrap;
+      }
+      /* 实时胜率标「当前」，与定住区的快照胜率区分（JS 文案不动，靠 ::before 连读成「当前胜率」） */
+      .rate-sticky .rs-cap::before { content: "当前"; }
+      /* 红黄绿信号灯：判断逻辑沿用 lampOf（样本量门槛），命中的那盏亮、其余两盏暗 */
+      .rate-sticky .rs-signals {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+      .rate-sticky .rs-signal {
+        width: 10px;
+        height: 10px;
+        display: inline-block;
+        border-radius: 50%;
+        box-sizing: border-box;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.10);
+        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
+        transition: background 0.2s ease, box-shadow 0.2s ease;
+      }
+      .rate-sticky .rs-signal.on.r { background: #e05252; box-shadow: 0 0 7px rgba(224, 82, 82, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.2); }
+      .rate-sticky .rs-signal.on.y { background: #d4af37; box-shadow: 0 0 7px rgba(212, 175, 55, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.2); }
+      .rate-sticky .rs-signal.on.g { background: #52b788; box-shadow: 0 0 7px rgba(82, 183, 136, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.2); }
+      .rate-sticky .rs-lamp-word { font-size: 12px; white-space: nowrap; }
+      .rate-sticky .rs-lamp-word.r { color: #e47777; }
+      .rate-sticky .rs-lamp-word.y { color: #d4af37; }
+      .rate-sticky .rs-lamp-word.g { color: #70c99c; }
+      /* 空数据状态：不显示胜率，只留一行提示，条子照样压扁 */
+      .rate-sticky.is-empty { padding: 2px 0; }
+      .rate-sticky .rs-empty-text {
+        font-size: 13px;
+        font-weight: 500;
+        letter-spacing: 1px;
+        color: rgba(237, 228, 203, 0.65);
+        text-align: center;
+      }
+      /* 选出 0 条：胜率位是「—」，数字压暗、不带高光 */
+      .rate-sticky.is-zero .rs-rate { color: rgba(237, 228, 203, 0.62); text-shadow: none; }
+      /* 点击反馈 */
+      .rate-sticky:active { opacity: 0.75; }
+      /* 手机适配 */
+      @media screen and (max-width: 480px) {
+        /* 手机两行：第一行 返回／当前胜率／全部重置，第二行定住区占满 */
+        .lab-sticky { grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; padding: 8px 10px; }
+        .lab-sticky #lab-back { grid-column: 1; }
+        .lab-sticky .rate-sticky { grid-column: 2; }
+        .lab-sticky .reset-btn { grid-column: 3; grid-row: 1; }
+        .lab-sticky .pin-zone { grid-column: 1 / -1; }
+        .rate-sticky .rs-rate { font-size: 24px; }
+        .rate-sticky .rs-cap { font-size: 11px; letter-spacing: 1.5px; }
+        .rate-sticky .rs-main { flex-wrap: wrap; gap: 2px 10px; }
+        .rate-sticky .rs-signals { gap: 9px; flex: 1 1 100%; justify-content: flex-start; }
+        .rate-sticky .rs-signal { width: 9px; height: 9px; }
+        .rate-sticky .rs-lamp-word { font-size: 11px; }
+      }
+      /* 超窄屏：信号灯文字收起（第三步完整结果里照常有），只留三盏灯防溢出 */
+      @media screen and (max-width: 360px) {
+        .lab-sticky { gap: 6px; padding: 8px; }
+        .rate-sticky .rs-rate { font-size: 22px; }
+        .rate-sticky .rs-primary { gap: 5px; }
+        .rate-sticky .rs-cap { letter-spacing: 0.5px; }
+        .rate-sticky .rs-lamp-word { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .rate-sticky .rs-signal { transition: none; }
+      }
+      /* 定住区：排在胜率后面同一行里。定住后只留一行（组合名 + 胜率 + 选出/有效 + ×），
+         用户继续换组合时，当前结果在胜率数字里实时变，两边一眼对比，不再占整块画面。 */
+      /* 定住区两种状态（未定住只有按钮、定住后条上只标已定住组数，卡片在下方列表里）共用同一个容器样式 */
+      .pin-zone {
+        min-width: 0;
+        background: #111A2B;
+        border: 1px solid #34415D;
+        border-radius: 8px;
+        padding: 8px;
+      }
+      .pin-zone:empty { display: none; }
+      .pin-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+      .pin-btn {
+        padding: 5px 14px;
+        height: 35px;
+        min-height: 35px;
+        font-size: 13.5px;
+        background: #2B2619;
+        border-color: #75602F;
+        border-radius: 7px;
+      }
+      .pin-line {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        min-width: 0;
+        font-size: 13px;
+        color: var(--ink2);
+        font-variant-numeric: tabular-nums;
+      }
+      .pin-line b { color: var(--ink); }
+      .pin-line .pv { color: #70c99c; }
+      .pin-pwd { font-size: 12.5px; color: var(--dim); font-variant-numeric: tabular-nums; }
+      /* 快照胜率用低饱和金色，与跟随条的实时「当前胜率」分开 */
+      .pin-rate { font-size: 15px; font-weight: 700; white-space: nowrap; color: #b59643; }
+      .pin-counts { white-space: nowrap; }
+      .pin-close {
+        border: none;
+        background: transparent;
+        color: var(--dim);
+        font-size: 16px;
+        line-height: 1;
+        padding: 0 6px;
+        min-width: 32px;
+        min-height: 28px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .pin-close:hover { color: var(--ink); }
+      /* 多组定住列表：收在跟随条内部、第一行下边单独占满一整行，跟着跟随条一起钉在顶部；无定住时空容器不占地方、跟随条不增高 */
+      #pinList { grid-column: 1 / -1; margin-top: 2px; display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; }
+      #pinList:empty { display: none; }
+      /* 选出/有效：不在收起的卡片头上，只在展开内容里九项清单下边一行小字显示 */
+      .pin-detail-counts { margin-top: 6px; font-size: 13px; color: var(--ink2); font-variant-numeric: tabular-nums; }
+      .pin-detail-counts b { color: var(--ink); }
+      .pin-detail-counts .pv { color: #70c99c; }
+      .pin-card {
+        background: #111A2B;
+        border: 1px solid #34415D;
+        border-radius: 8px;
+        padding: 2px 10px;
+      }
+      .pin-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .pin-head .pin-line { flex: 1 1 auto; }
+      .pin-toggle-mark { color: var(--gold); font-size: 13px; line-height: 1; flex: none; transition: transform .15s; }
+      .pin-card.is-open .pin-toggle-mark { transform: rotate(180deg); }
+      .pin-detail { margin-top: 8px; }
+      @media (prefers-reduced-motion: reduce) {
+        .pin-toggle-mark { transition: none; }
       }
       .rate-line { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
       .rate-big {
@@ -660,7 +999,7 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
       <button class="appcard" id="open-lab" type="button">
         <span class="glyph">验</span>
         <h3>看着吧实验室</h3>
-        <p>七位密码逐位筛选、实时胜率，涨跌停密码变暗（认「是否涨停 / 是否跌停」两列，有字符就算），上传新表按标准格式同步更新。实验室默认没有数据，上传文件后才有内容。</p>
+        <p>九位密码逐位筛选、实时胜率，涨跌停密码变暗（认「是否涨停 / 是否跌停」两列，有字符就算），上传新表按标准格式同步更新。实验室默认没有数据，上传文件后才有内容。</p>
       </button>
     </div>
     <div id="sync-mini" style="margin-top:18px;max-width:44rem"></div>
@@ -694,10 +1033,17 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
 
   <main id="view-lab" class="hidden">
 <div class="wrap">
-      <button class="btn ghost small" id="lab-back" type="button" style="margin-top:14px">&larr; 回首页</button>
+      <div class="lab-sticky">
+      <button class="btn ghost small" id="lab-back" type="button">&larr; 回首页</button>
+      <button type="button" class="rate-sticky" id="rateSticky" aria-live="polite" title="点一下跳到第三步实时胜率"></button>
+      <div class="pin-zone" id="pinZone"></div>
+      <button type="button" class="btn reset-btn" id="resetBtn">九位全部重置</button>
+      <div id="pinList"></div>
+      </div>
+
         <header class="top">
         <h1>看着吧实验室</h1>
-        <p class="sub">七位密码筛选器：七个变量一位一位选，条件全部同时满足才算选出来，胜率按「有效情况」实时算。实验室默认没有数据——先把你的表按标准格式传上来，下面的筛选和胜率才会出内容；后续更新表格传上来，应用同步更新全部结果。</p>
+        <p class="sub">九位密码筛选器：九个变量一位一位选，条件全部同时满足才算选出来，胜率按「有效情况」实时算。实验室默认没有数据——先把你的表按标准格式传上来，下面的筛选和胜率才会出内容；后续更新表格传上来，应用同步更新全部结果。</p>
       </header>
 
       <section aria-labelledby="s1">
@@ -719,7 +1065,7 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
           <div class="data-err" id="dataErr"></div>
           <details class="fmt-box">
             <summary class="fmt-title">标准格式与模板下载<span class="fmt-open-hint">收起中，需要时点开</span></summary>
-            <p class="fmt-desc">文件类型 .xlsx（也兼容 .xls / .csv）· 工作表用「详细」页，第一行是表头，和你原文件一模一样：T日大盘环境、T+1日大盘环境、名称、组别、昨收、最高、换手率、量比、委比、T+1日收盘价、开盘涨幅、有效情况、是否涨停、是否跌停。表头名字一个字都不要改；应用实际读其中 10 列：下表这 8 列，再加「是否涨停」「是否跌停」两列（第五步涨跌停用，列里有字符就算）；其余列（昨收、最高、T+1 那几列）原样留着、不用管。列的顺序可以换，但这 8 列不能少、不能改名。数据从表头下一行开始，一行一只票。以后补数据、补字段，都在这个格式上往下加行，重新传上来即可同步。</p>
+            <p class="fmt-desc">文件类型 .xlsx（也兼容 .xls / .csv）· 工作表用「详细」页，第一行是表头，和你原文件一模一样，只在委比后面多了「内外比」「市净率」两列：T日大盘环境、T+1日大盘环境、名称、组别、昨收、最高、换手率、量比、委比、内外比、市净率、T+1日收盘价、开盘涨幅、有效情况、是否涨停、是否跌停。表头名字一个字都不要改；应用实际读其中 12 列：下表这 10 列，再加「是否涨停」「是否跌停」两列（第五步涨跌停用，列里有字符就算）；其余列（昨收、最高、T+1 那几列）原样留着、不用管。列的顺序可以换，但这 10 列不能少、不能改名。数据从表头下一行开始，一行一只票。以后补数据、补字段，都在这个格式上往下加行，重新传上来即可同步。</p>
             <div class="fmt-scroll">
               <table class="fmt-table">
                 <thead><tr><th>列（表头原文）</th><th>怎么写</th><th>例子</th><th>缺了会怎样</th></tr></thead>
@@ -730,6 +1076,8 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
                   <tr><td><b>换手率</b></td><td>数字，单位 %，可带 % 号</td><td><code>5.34</code> / <code>5.34%</code></td><td>缺了：换手率那一位选不了它</td></tr>
                   <tr><td><b>量比</b></td><td>数字</td><td><code>1.85</code></td><td>缺了：量比那一位选不了它</td></tr>
                   <tr><td><b>委比</b></td><td>数字，单位 %，可带 % 号，可为负数</td><td><code>63.04</code> / <code>-40.77</code></td><td>缺了：委比那一位选不了它</td></tr>
+                  <tr><td><b>内外比</b></td><td>数字，内盘 ÷ 外盘。同花顺表头里就有这一列，收盘后记下来——它跟委比一样当天才有，过去了补不回来</td><td><code>0.85</code> / <code>1.42</code></td><td>缺了：内外比那一位选不了它</td></tr>
+                  <tr><td><b>市净率</b></td><td>数字，股价 ÷ 每股净资产；小于 1 就是破净。历史能从同花顺翻出来补</td><td><code>0.72</code> / <code>2.35</code></td><td>缺了：市净率那一位选不了它</td></tr>
                   <tr><td><b>开盘涨幅</b></td><td>数字，单位 %，涨为正、跌为负，0 就是平开（这是 T+1 日的开盘涨幅）</td><td><code>0.94</code> / <code>-1.03</code> / <code>0</code></td><td>缺了：开盘那一位选不了它</td></tr>
                   <tr><td><b>有效情况</b></td><td>严格只认「是 / 有效 / 1」为有效、「否 / 无效 / 0」为无效，其他写法一律无法识别——<b>这一列必填</b></td><td><code>是</code> / <code>否</code></td><td>缺了或写法无法识别：没法算胜率，这一行跳过并在数据栏标明跳过行数</td></tr>
                   <tr><td><b>是否涨停</b></td><td>涨停了就在列里写字，<b>有字符就算涨停</b>（是 / 曾 / 停牌都算）；没涨停就空着</td><td><code>是</code> / <code>曾</code></td><td>缺了或整列空着：第五步「涨停」没有可认的数据</td></tr>
@@ -739,7 +1087,7 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
             </div>
             <div class="fmt-actions">
               <button type="button" class="btn" id="tplBtn">下载标准格式模板 (.xlsx)</button>
-              <span class="fmt-note">模板里已带好「详细」页，表头和你原文件一模一样（14 列同名同序），照着填就不会读失败。</span>
+              <span class="fmt-note">模板里已带好「详细」页，16 列同名同序（比原文件多了「内外比」「市净率」两列，排在委比后面），照着填就不会读失败。</span>
             </div>
           </details>
         </div>
@@ -749,16 +1097,12 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
         <div class="step-head">
           <span class="step-no">二</span>
           <div>
-            <h2 id="s2">七位密码，逐位选</h2>
-            <p class="hint">每一位选一个档，「全部」就是这一位不设条件。某只票缺哪一位，那一位选了具体档它就不计入，但其余位照常能选、照常算——不会因为缺一位就整只扔掉；后面把那一位补上，重新传表就行。每个档后面只写一个数：在其余六位当前选择下，选这个档还剩多少只。一位一位选下去，数字实时跟着变——选中一个，再选中一个，后面的数量就是当前还剩多少。注意：某位缺数据的票算在「全部」里，不算在具体某档里，所以某一位各具体档的数字加起来可能小于「全部」的数字，这是缺数据造成的，不是漏算。</p>
+            <h2 id="s2">九位密码，逐位选</h2>
+            <p class="hint">每一位选一个档，「全部」就是这一位不设条件。某只票缺哪一位，那一位选了具体档它就不计入，但其余位照常能选、照常算——不会因为缺一位就整只扔掉；后面把那一位补上，重新传表就行。每个档后面只写一个数：在其余八位当前选择下，选这个档还剩多少只。一位一位选下去，数字实时跟着变——选中一个，再选中一个，后面的数量就是当前还剩多少。注意：某位缺数据的票算在「全部」里，不算在具体某档里，所以某一位各具体档的数字加起来可能小于「全部」的数字，这是缺数据造成的，不是漏算。</p>
           </div>
         </div>
         <div class="card">
           <div id="varBlocks"></div>
-          <div class="pwd-actions">
-            <button type="button" class="btn" id="resetBtn">七位全部重置</button>
-            <span class="pwd-string" id="pwdString"></span>
-          </div>
         </div>
       </section>
 
@@ -767,7 +1111,7 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
           <span class="step-no">三</span>
           <div>
             <h2 id="s3">实时胜率</h2>
-            <p class="hint">七位一改，这里立刻重算。每个组合都写清有效样本有多少条。符合条件的票收在下面那一条里，点开看名单，绿点是有效、红点是无效。</p>
+            <p class="hint">九位一改，这里立刻重算。每个组合都写清有效样本有多少条。符合条件的票收在下面那一条里，点开看名单，绿点是有效、红点是无效。</p>
           </div>
         </div>
         <div class="verdict" id="verdict" aria-live="polite"></div>
@@ -785,7 +1129,7 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
           <span class="step-no">四</span>
           <div>
             <h2 id="s4">自动组合：三张榜单，分开看</h2>
-            <p class="hint">榜单拆开，不混排：5 位组合和 7 位组合用的样本不一样多，不再抢同一个排名。三张榜各排各的——① 历史基础榜：前 5 位变量（今天大盘、组别、区间、换手率、量比），用全部数据，前 5 位是从一开始就累积下来的地基，一条不丢；② 同样本基准榜：同样是前 5 位变量，只用有委比/开盘的完整行，和扩展榜同一批样本，专门看后加的两个变量到底有没有增加价值；③ 扩展变量榜：全部 7 位变量，只用完整行，后加的变量是往上加层，不是换地基。每个组合都写清样本数 N、有效数、胜率、Wilson 95% 置信区间和本榜样本池 M；入榜门槛固定为 10 条：样本数 N &lt; 10 的组合不显示，N ≥ 10 的组合才进主榜。榜单随数据实时更新：上传新表或切换方向后，三张榜按固定规则重算、重排。卡片上方可以选 T 日大盘方向（三张榜只算这个方向的样本）、去掉不想进组合的变量——说直白：去掉变量只管自动组合榜单，去掉的变量不进榜单组合。主榜（每张榜的前 20 名）排序已改：先按自由变量位数从多到少（变量多的在前），同位数里再按胜率从高到低，胜率相同再按有效数；只在每张榜内排、不跨榜。变量越多、命中样本通常越少，仍要结合 Wilson 区间看。每张榜里还按自由变量位数（不含已固定的大盘方向）分档，每档只在本榜内留一个最高，不跨榜比。每张榜还各有一条「叠加路径」：从大盘方向起步，在上一步的基础上逐个试加还没用的变量和它的全部档位，只接胜率最高的那一位，选出不到 10 条的候选不进链子，一直叠到变量用完；叠不动了就停在那一步并写明原因。链子是贪心的（每步只接上一步的最优），可能错过不包含上一步的更优组合，每档真正的最优看分档最高，两者对照着看。点任意一行，这个组合就填回第二步的手动档，你能接着看它选出来的票。有效定义写死：有效情况以你在表里的标注为准（是＝有效，否＝无效），系统不重新计算、不覆盖、不质疑——你说有效就有效。</p>
+            <p class="hint">榜单拆开，不混排：5 位组合和 9 位组合用的样本不一样多，不再抢同一个排名。三张榜各排各的——① 历史基础榜：前 5 位变量（今天大盘、组别、区间、换手率、量比），用全部数据，前 5 位是从一开始就累积下来的地基，一条不丢；② 同样本基准榜：同样是前 5 位变量，只用有委比、内外比、市净率、开盘的完整行，和扩展榜同一批样本，专门看后加的四个变量到底有没有增加价值；③ 扩展变量榜：全部 9 位变量，只用完整行，后加的变量是往上加层，不是换地基。每个组合都写清样本数 N、有效数、胜率、Wilson 95% 置信区间和本榜样本池 M；入榜门槛固定为 10 条：样本数 N &lt; 10 的组合不显示，N ≥ 10 的组合才进主榜。榜单随数据实时更新：上传新表或切换方向后，三张榜按固定规则重算、重排。卡片上方可以选 T 日大盘方向（三张榜只算这个方向的样本）、去掉不想进组合的变量——说直白：去掉变量只管自动组合榜单，去掉的变量不进榜单组合。主榜（每张榜的前 20 名）排序已改：先按自由变量位数从多到少（变量多的在前），同位数里再按胜率从高到低，胜率相同再按有效数；只在每张榜内排、不跨榜。变量越多、命中样本通常越少，仍要结合 Wilson 区间看。每张榜里还按自由变量位数（不含已固定的大盘方向）分档，每档只在本榜内留一个最高，不跨榜比。每张榜还各有一条「叠加路径」：从大盘方向起步，在上一步的基础上逐个试加还没用的变量和它的全部档位，只接胜率最高的那一位，选出不到 10 条的候选不进链子，一直叠到变量用完；叠不动了就停在那一步并写明原因。链子是贪心的（每步只接上一步的最优），可能错过不包含上一步的更优组合，每档真正的最优看分档最高，两者对照着看。点任意一行，这个组合就填回第二步的手动档，你能接着看它选出来的票。有效定义写死：有效情况以你在表里的标注为准（是＝有效，否＝无效），系统不重新计算、不覆盖、不质疑——你说有效就有效。</p>
           </div>
         </div>
         <div class="card">
@@ -845,7 +1189,7 @@ function nowISO(){ return new Date().toISOString(); }
 function fmtTime(iso){ if(!iso) return "暂无"; var d=new Date(iso); return isNaN(d.getTime())?"暂无":d.toLocaleString("zh-CN",{hour12:false}); }
 function uid(){ return Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4); }
 
-var APP_VERSION = "0.1.8";
+var APP_VERSION = "0.1.9";
 var VERSION_URL = "https://raw.githubusercontent.com/1binbinbin999-cloud/dache-app/main/version.json";
 var LS_REC = "dache.readings", LS_DEL = "dache.deleted", LS_SYNC = "dache.sync";
 var VAULT_KEY = "dache.vault", TOKEN_KEY = "dache.token";
@@ -2223,7 +2567,7 @@ function renderLibrary(){
       }
 
 
-      // ---------- 七位密码的定义 ----------
+      // ---------- 九位密码的定义 ----------
       function band(id, label, lo, hi) { return { v: id, t: label, lo: lo, hi: hi }; }
       function bandMatch(field) {
         return function (r, o) {
@@ -2272,7 +2616,17 @@ function renderLibrary(){
             band("w4", "40 以上", 40, Infinity)],
           bigOpts: [band("WB1", "负数（< 0）", -Infinity, 0), band("WB2", "0–40", 0, 40), band("WB3", "40 以上", 40, Infinity)],
           match: bandMatch("wb") },
-        { key: "op", no: "第七位", name: "明天开盘涨跌", note: "T+1 开盘涨幅，单位 %；五档互不重叠，一只票只落一档，0 就是平开",
+        { key: "nwb", no: "第七位", name: "内外比", note: "内盘 ÷ 外盘；< 1 是买的主动，1 以上是卖的主动；当天才有，收盘定格",
+          opts: [{ v: "all", t: "全部" },
+            band("n1", "< 1", -Infinity, 1), band("n2", "1 以上", 1, Infinity)],
+          match: bandMatch("nwb") },
+        { key: "pb", no: "第八位", name: "市净率", note: "股价 ÷ 每股净资产；< 1 是破净；负数按缺失处理",
+          opts: [{ v: "all", t: "全部" },
+            band("p1", "< 1", -Infinity, 1), band("p2", "1–1.5", 1, 1.5), band("p3", "1.5–2", 1.5, 2),
+            band("p4", "2–3", 2, 3), band("p5", "3 以上", 3, Infinity)],
+          bigOpts: [band("PBB1", "< 1", -Infinity, 1), band("PBB2", "1–3", 1, 3), band("PBB3", "3 以上", 3, Infinity)],
+          match: bandMatch("pb") },
+        { key: "op", no: "第九位", name: "明天开盘涨跌", note: "T+1 开盘涨幅，单位 %；五档互不重叠，一只票只落一档，0 就是平开",
           opts: [{ v: "all", t: "全部" },
             band("o3", "跌超 1%", -Infinity, -1), band("o4", "小跌 −1~0%（不含 0）", -1, 0),
             band("oFlat", "平开 =0%", 0, 0), band("o5", "小涨 0~1%（不含 0）", 0, 1), band("o6", "涨超 1%", 1, Infinity)],
@@ -2307,9 +2661,11 @@ function renderLibrary(){
         autoMkt: "up",
         autoExclude: {},
         limitMode: null,
+        pins: [],
+        pwdFlat: "",
         limitCols: { up: false, dn: false },
         dataMeta: { skippedNoValid: 0, invalidNumCells: 0, invalidIntervalCells: 0, invalidMktCells: 0, invalidValidCells: 0 },
-        pref: { mkt: null, grp: null, bin: null, hs: null, lb: null, wb: null, op: null }
+        pref: { mkt: null, grp: null, bin: null, hs: null, lb: null, wb: null, nwb: null, pb: null, op: null }
       };
       // 自动组合开关：false = 第四步自动组合（三张榜单）整段不显示，代码原样保留；
       // 用户开口要加回来时把 SHOW_AUTO 改成 true 即可恢复，只恢复榜单，不影响条件匹配度。
@@ -2349,11 +2705,13 @@ function renderLibrary(){
         if (vd.bigOpts) for (var j = 0; j < vd.bigOpts.length; j++) if (vd.bigOpts[j].v === v) return vd.bigOpts[j];
         return vd.opts[0];
       }
-      // 组合写成一句话，跟用户举的格式一样：大盘涨，A 组，0–1%，换手率 0–1%，量比 0–1，委比 0–10，开盘涨
+      // 组合写成一句话，跟用户举的格式一样：大盘涨，A 组，0–1%，换手率 0–1%，量比 0–1，委比 0–10，内外比 < 1，市净率 1–2，开盘涨
       function labelFor(vd, o) {
         if (vd.key === "hs") return "换手率 " + o.t;
         if (vd.key === "lb") return "量比 " + o.t;
         if (vd.key === "wb") return "委比 " + o.t;
+        if (vd.key === "nwb") return "内外比 " + o.t;
+        if (vd.key === "pb") return "市净率 " + o.t;
         if (vd.key === "op") return o.t.split("（")[0];
         return o.t;
       }
@@ -2364,7 +2722,7 @@ function renderLibrary(){
           var o = optByVal(vd, selMap[vd.key]);
           if (o.v !== "all") parts.push(labelFor(vd, o));
         });
-        return parts.length ? parts.join("，") : "七位全部不设条件（全部数据）";
+        return parts.length ? parts.join("，") : "九位全部不设条件（全部数据）";
       }
 
       // ---------- 渲染：数据信息 ----------
@@ -2374,7 +2732,7 @@ function renderLibrary(){
           $("dataInfo").innerHTML = "<b>暂无数据。</b>实验室里现在一条数据都没有——把你的表按标准格式传上来，下面的筛选和胜率才会出内容。";
           return;
         }
-        var win = 0, miss = { grp: 0, bin: 0, hs: 0, lb: 0, wb: 0, op: 0 };
+        var win = 0, miss = { grp: 0, bin: 0, hs: 0, lb: 0, wb: 0, nwb: 0, pb: 0, op: 0 };
         var anomHs = 0, anomLb = 0;
         d.forEach(function (r) {
           win += r.w;
@@ -2385,6 +2743,8 @@ function renderLibrary(){
           if (r.lb === null || r.lb === undefined) miss.lb++;
           else if (typeof r.lb === "number" && r.lb < 0) anomLb++;
           if (r.wb === null || r.wb === undefined) miss.wb++;
+          if (r.nwb === null || r.nwb === undefined) miss.nwb++;
+          if (r.pb === null || r.pb === undefined) miss.pb++;
           if (r.op === null || r.op === undefined) miss.op++;
         });
         var missParts = [];
@@ -2393,6 +2753,8 @@ function renderLibrary(){
         if (miss.hs) missParts.push("<b>" + miss.hs + "</b> 条缺换手率");
         if (miss.lb) missParts.push("<b>" + miss.lb + "</b> 条缺量比");
         if (miss.wb) missParts.push("<b>" + miss.wb + "</b> 条缺委比");
+        if (miss.nwb) missParts.push("<b>" + miss.nwb + "</b> 条缺内外比");
+        if (miss.pb) missParts.push("<b>" + miss.pb + "</b> 条缺市净率");
         if (miss.op) missParts.push("<b>" + miss.op + "</b> 条缺开盘涨幅");
         var extraParts = [];
         var dm = state.dataMeta || {};
@@ -2440,11 +2802,26 @@ function renderLibrary(){
         }
       }
 
-      // ---------- 渲染：七位选择器 ----------
+      var PWD_COLORS = ["#6F9BCB", "#8EAB83", "#63B4A9", "#D0A15D", "#A78ACB", "#C98282", "#7FA8C9", "#B69B65", "#8E9EB5"];
+      function pwdItemsNow() {
+        var isCNow = state.sel.grp === "C";
+        var items = [];
+        VARS.forEach(function (vd, idx) {
+          if (vd.key === "bin" && isCNow) {
+            items.push({ name: vd.name, val: "无（C 组平盘）", all: false, color: PWD_COLORS[idx] });
+            return;
+          }
+          var ot = optOf(vd).t;
+          items.push({ name: vd.name, val: ot, all: ot === "全部", color: PWD_COLORS[idx] });
+        });
+        return items;
+      }
+
+      // ---------- 渲染：九位选择器 ----------
       function renderVars() {
         if (!state.data.length) {
-          $("varBlocks").innerHTML = '<p class="hint" style="margin:0">暂无数据，请先上传文件。上传后，七位密码的档位和每档后面的数量会按你的表显示出来。</p>';
-          $("pwdString").textContent = "";
+          $("varBlocks").innerHTML = '<p class="hint" style="margin:0">暂无数据，请先上传文件。上传后，九位密码的档位和每档后面的数量会按你的表显示出来。</p>';
+          state.pwdFlat = "";
           return;
         }
         // 布局按这份数据分配：数量槽宽 = 总条数的位数（任何一格的数量都不会超过总条数，槽永远够宽）。
@@ -2531,16 +2908,24 @@ function renderLibrary(){
         });
         var parts = [];
         VARS.forEach(function (vd) {
-          if (vd.key === "bin" && isC) { parts.push("区间：无（C 组平盘）"); return; }
-          parts.push(vd.name + "：" + optOf(vd).t);
+          if (vd.key === "bin" && isC) {
+            parts.push("区间：无（C 组平盘）");
+            return;
+          }
+          var ot = optOf(vd).t;
+          parts.push(vd.name + "：" + ot);
         });
-        $("pwdString").textContent = "当前密码 = " + parts.join(" · ");
+        // 扁平串与改版前一字相同，单独存一份给「定住」快照用；页面上改成结构化清单展示
+        state.pwdFlat = "当前密码 = " + parts.join(" · ");
       }
 
       // ---------- 渲染：实时胜率 ----------
       function renderResult() {
         if (!state.data.length) {
-          $("verdict").innerHTML = '<p class="advice" style="margin:0">暂无数据，请先上传文件。上传后，这里会按你选的七位密码实时算胜率。</p>';
+          $("verdict").innerHTML = '<p class="advice" style="margin:0">暂无数据，请先上传文件。上传后，这里会按你选的九位密码实时算胜率。</p>';
+          $("rateSticky").classList.add("is-empty");
+          $("rateSticky").classList.remove("is-zero");
+          $("rateSticky").innerHTML = '<span class="rs-empty-text">暂无数据，先上传文件</span>';
           $("namesTitle").textContent = "选出来的票";
           $("nameChips").innerHTML = '<span class="names-more">暂无数据，请先上传文件。</span>';
           $("namesMore").textContent = "";
@@ -2557,6 +2942,10 @@ function renderLibrary(){
           html = '<div class="rate-line"><span class="rate-big">—</span><span class="rate-cap">选出 <b>0</b> 条样本</span></div>' +
             '<p class="combo-line">当前组合：<b>' + esc(comboTxt) + "，有效样本 0 条</b></p>" +
             '<p class="advice">这个组合在数据里一条样本都没有——密码没对上任何一条记录。把某一位放宽一档再试。</p>';
+          $("rateSticky").classList.add("is-zero");
+          $("rateSticky").classList.remove("is-empty");
+          $("rateSticky").innerHTML = '<span class="rs-main"><span class="rs-primary"><span class="rs-rate">—</span><span class="rs-cap">胜率</span></span>' +
+            '<span class="rs-signals"><span class="rs-signal r on"></span><span class="rs-signal y"></span><span class="rs-signal g"></span></span></span>';
         } else {
           var rate = win / n * 100;
           var advice;
@@ -2573,6 +2962,14 @@ function renderLibrary(){
             "</div>" +
             '<p class="combo-line">当前组合：<b>' + esc(comboTxt) + "，有效样本 " + win + " 条</b></p>" +
             '<p class="advice">' + advice + "</p>";
+          var sig = '<span class="rs-signal r' + (lamp.cls === "r" ? " on" : "") + '"></span>' +
+            '<span class="rs-signal y' + (lamp.cls === "y" ? " on" : "") + '"></span>' +
+            '<span class="rs-signal g' + (lamp.cls === "g" ? " on" : "") + '"></span>' +
+            '<span class="rs-lamp-word ' + lamp.cls + '">' + lamp.word + "</span>";
+          $("rateSticky").classList.remove("is-empty");
+          $("rateSticky").classList.remove("is-zero");
+          $("rateSticky").innerHTML = '<span class="rs-main"><span class="rs-primary"><span class="rs-rate">' + rate.toFixed(1) + '%</span><span class="rs-cap">胜率</span></span>' +
+            '<span class="rs-signals">' + sig + "</span></span>";
         }
         $("verdict").innerHTML = html;
         $("namesTitle").textContent = "选出来的票（" + n + " 只）";
@@ -2583,7 +2980,97 @@ function renderLibrary(){
         $("namesMore").textContent = n > 60 ? "只列前 60 只，还有 " + (n - 60) + " 只没列。" : "";
       }
 
-      // ---------- 自动组合：七位全选，全组合穷举 ----------
+      // ---------- 定住：把当前组合暂存快照，跟后面换的组合对比（可多组） ----------
+      // 快照在点「定住」那一刻按当前选择算（同一套 matched 口径），之后选别的组合它不动；
+      // 只存当前会话内存，不写文件、不进同步；重新上传表时在 handleFile 里清空，避免拿旧数比新表。
+      // 多组定住：点「定住当前组合」追加一组，同一组合（按九位密码）不重复加；卡片头只显示组合名与胜率，点开卡片头展开看九项清单（九位各选了哪个档），行末 × 删单组。
+      function pinCurrent() {
+        if (!state.data.length) return;
+        var rows = matched();
+        var win = 0;
+        rows.forEach(function (r) { win += r.w; });
+        var selCopy = {};
+        VARS.forEach(function (v) { selCopy[v.key] = state.sel[v.key]; });
+        var pwd = state.pwdFlat;
+        var dup = state.pins.some(function (p) { return p.pwd === pwd; });
+        if (dup) return;
+        var items = pwdItemsNow().map(function (it) {
+          return { name: it.name, val: it.val, all: it.all, color: it.color };
+        });
+        state.pins.push({
+          sel: selCopy,
+          sentence: sentenceFor(state.sel),
+          pwd: pwd,
+          n: rows.length,
+          win: win,
+          items: items
+        });
+        renderPin();
+        renderPinList();
+      }
+      function renderPin() {
+        var zone = $("pinZone");
+        if (!zone) return;
+        if (!state.data.length) { zone.innerHTML = ""; return; }
+        var html = '<div class="pin-row"><button type="button" class="btn pin-btn" id="pinBtn">定住当前组合</button>';
+        if (state.pins.length > 0) {
+          html += '<span class="pin-line"><span class="pin-counts">已定住 ' + state.pins.length + ' 组</span></span>';
+        }
+        html += "</div>";
+        zone.innerHTML = html;
+        $("pinBtn").addEventListener("click", pinCurrent);
+      }
+      function renderPinList() {
+        var list = $("pinList");
+        if (!list) return;
+        if (!state.data.length || state.pins.length === 0) { list.innerHTML = ""; return; }
+        list.innerHTML = state.pins.map(function (p, i) {
+          var pinName = i < 26 ? "组合" + String.fromCharCode(65 + i) : "组合" + (i + 1);
+          var rateTxt = '胜率 ' + (p.n ? (p.win / p.n * 100).toFixed(1) + '%' : '—');
+          var countsHtml = '选出 <b>' + p.n + '</b> 条 · 有效 <b class="pv">' + p.win + '</b> 条';
+          return '<div class="pin-card">' +
+            '<div class="pin-head" data-pin-toggle="' + i + '" role="button" tabindex="0" aria-expanded="false">' +
+            '<span class="pin-line"><span class="pin-pwd">' + pinName + '</span><span class="pin-rate">' + rateTxt + '</span></span>' +
+            '<span class="pin-toggle-mark" aria-hidden="true">▾</span>' +
+            '<button type="button" class="pin-close" data-pin-del="' + i + '" aria-label="删除这组定住">×</button>' +
+            '</div>' +
+            '<div class="pin-detail" hidden><div class="pwd-string">' + p.items.map(function (it) {
+              return '<span class="pwd-item' + (it.all ? " is-all" : "") + '"><span class="pwd-k" style="color:' + it.color + '">' +
+                esc(it.name) + '</span><span class="pwd-v">' + esc(it.val) + "</span></span>";
+            }).join("") + '</div><div class="pin-detail-counts">' + countsHtml + '</div></div>' +
+            '</div>';
+        }).join("");
+        Array.prototype.forEach.call(list.querySelectorAll("[data-pin-del]"), function (btn) {
+          btn.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            var idx = parseInt(btn.getAttribute("data-pin-del"), 10);
+            if (!isNaN(idx)) state.pins.splice(idx, 1);
+            renderPinList();
+            renderPin();
+          });
+        });
+        Array.prototype.forEach.call(list.querySelectorAll("[data-pin-toggle]"), function (head) {
+          function togglePin() {
+            var card = head.parentNode;
+            var detail = card ? card.querySelector(".pin-detail") : null;
+            if (!detail) return;
+            var open = detail.hidden;
+            detail.hidden = !open;
+            head.setAttribute("aria-expanded", open ? "true" : "false");
+            if (card) card.classList.toggle("is-open", open);
+          }
+          head.addEventListener("click", function (ev) {
+            if (ev.target && ev.target.closest && ev.target.closest("[data-pin-del]")) return;
+            togglePin();
+          });
+          head.addEventListener("keydown", function (ev) {
+            if (ev.target && ev.target.closest && ev.target.closest("[data-pin-del]")) return;
+            if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); togglePin(); }
+          });
+        });
+      }
+
+      // ---------- 自动组合：九位全选，全组合穷举 ----------
       function matchingOpts(vd, r) {
         // C 组没有区间：区间这一位按「全部」处理，不用 none 单独成档，避免 C 组行被拆进另一个桶重复/分裂计数
         if (vd.key === "bin" && r.g === "C") return [vd.opts[0]];
@@ -2654,7 +3141,7 @@ function renderLibrary(){
 
       // ---------- 三张榜单：拆开算，各排各的，不混排 ----------
       function isCompleteRow(r) {
-        return r.wb !== null && r.wb !== undefined && !isNaN(r.wb) && r.op !== null && r.op !== undefined && !isNaN(r.op);
+        return [r.wb, r.nwb, r.pb, r.op].every(function (v) { return v !== null && v !== undefined && !isNaN(v); });
       }
       function varDefOf(key) {
         for (var i = 0; i < VARS.length; i++) if (VARS[i].key === key) return VARS[i];
@@ -2671,9 +3158,9 @@ function renderLibrary(){
         { id: "boardBase", name: "历史基础榜", keys: ["mkt", "grp", "bin", "hs", "lb"], complete: false,
           desc: "前 5 位变量（今天大盘、组别、区间、换手率、量比）· 全部数据参加——前 5 位是从一开始就累积下来的地基，一条不丢" },
         { id: "boardBench", name: "同样本基准榜", keys: ["mkt", "grp", "bin", "hs", "lb"], complete: true,
-          desc: "前 5 位变量 · 只用有委比和开盘的完整行，和扩展变量榜同一批样本——两榜一比，就知道后加的两个变量到底有没有增加价值" },
-        { id: "boardExt", name: "扩展变量榜", keys: ["mkt", "grp", "bin", "hs", "lb", "wb", "op"], complete: true,
-          desc: "全部 7 位变量（在前 5 位上加委比、明天开盘）· 只用完整行——后加的变量是往上加层，不是换地基" }
+          desc: "前 5 位变量 · 只用有委比、内外比、市净率和开盘的完整行，和扩展变量榜同一批样本——两榜一比，就知道后加的四个变量到底有没有增加价值" },
+        { id: "boardExt", name: "扩展变量榜", keys: ["mkt", "grp", "bin", "hs", "lb", "wb", "nwb", "pb", "op"], complete: true,
+          desc: "全部 9 位变量（在前 5 位上加委比、内外比、市净率、明天开盘）· 只用完整行——后加的变量是往上加层，不是换地基" }
       ];
       // ---------- 叠加路径：贪心链，从大盘方向起步，一步只接当时胜率最高的一位 ----------
       // 每步在上一步组合的基础上，试遍还没用的变量的全部档位，只留命中 N ≥ 10 的候选，取胜率最高的一个接上；
@@ -2710,8 +3197,8 @@ function renderLibrary(){
           });
           if (!remaining.length) {
             var added = steps.length - 1;
-            stopReason = added >= 6
-              ? "6 位自由变量全部叠完（连大盘方向共 7 位），链子到此为止。"
+            stopReason = added >= 8
+              ? "8 位自由变量全部叠完（连大盘方向共 9 位），链子到此为止。"
               : "能用的变量都叠完了（本榜可用 " + added + " 位自由变量" + (sel.grp === "C" ? "；已选 C 组，C 组没有区间，区间不算" : "") + "），链子到此为止。";
             break;
           }
@@ -2793,7 +3280,7 @@ function renderLibrary(){
       }
       var lastBoards = [];
       // ---------- 自动区控件：方向、去掉变量 ----------
-      var EXCLUDE_KEYS = ["grp", "bin", "hs", "lb", "wb", "op"];
+      var EXCLUDE_KEYS = ["grp", "bin", "hs", "lb", "wb", "nwb", "pb", "op"];
       function renderAutoControls() {
         var html = '<div class="auto-ctl"><div class="var-head"><span class="var-name">T 日大盘方向</span>' +
           '<span class="var-note">三张榜只算这个方向的票，方向在这里选死，不进组合里变来变去</span></div>' +
@@ -2851,7 +3338,7 @@ function renderLibrary(){
         var comp = state.data.filter(isCompleteRow).length;
         var minN = 10;
         var exclNames = EXCLUDE_KEYS.filter(function (k) { return state.autoExclude[k]; }).map(function (k) { return varDefOf(k).name; });
-        $("boardSummary").textContent = "当前数据共 " + total + " 条样本，其中有委比和开盘的完整行 " + comp + " 条。" +
+        $("boardSummary").textContent = "当前数据共 " + total + " 条样本，其中有委比、内外比、市净率和开盘的完整行 " + comp + " 条。" +
           "三张榜现在只算 T 日大盘" + (state.autoMkt === "up" ? "涨" : "跌") + "这个方向的样本" +
           (exclNames.length ? "；已去掉的变量（" + exclNames.join("、") + "）不进榜单组合" : "；没有去掉任何变量") + "。" +
           "历史基础榜用全部数据里的这个方向；同样本基准榜和扩展变量榜用完整行里的这个方向，本榜样本池 M 就是各榜实际用的行数，和每个组合命中 N 是两回事：胜率 = 有效 / 命中 N，不是除以 M。" +
@@ -2863,7 +3350,7 @@ function renderLibrary(){
             '<p class="board-note">' + res.def.desc + '。主榜共 ' + res.main.length + ' 个组合达到 N ≥ ' + minN + '，下面是按新排序排出的前 ' + top.length + ' 个：先按自由变量位数从多到少（变量多的在前），同位数里再按胜率从高到低（胜率一样时，有效数多的在前）。变量越多、命中样本通常越少，仍要结合 Wilson 区间看。每行写清命中 N（有效 / 无效），胜率的分母是命中 N，不是本榜样本池 M。<b>有效情况以你在表里的标注为准（是＝有效，否＝无效），系统不重新计算、不覆盖、不质疑——你说有效就有效。</b></p>';
           if (res.bySize.length) {
             html += '<p class="size-head">按自由变量位数分档的最高（只在本榜内比）</p>' +
-              '<p class="size-note">自由变量位数（不含已固定的大盘方向）：大盘方向已在上面选死、不算进这里的位数，所以五位组合在这里最多显示 4 位、七位组合最多显示 6 位，不是少用了数据。每一档只留本榜内胜率最高的一个，不和别的榜混在一起比。</p><div class="size-list">' +
+              '<p class="size-note">自由变量位数（不含已固定的大盘方向）：大盘方向已在上面选死、不算进这里的位数，所以五位组合在这里最多显示 4 位、九位组合最多显示 8 位，不是少用了数据。每一档只留本榜内胜率最高的一个，不和别的榜混在一起比。</p><div class="size-list">' +
               res.bySize.map(function (e, i) {
                 return '<button type="button" class="rank-row" data-board="' + res.def.id + '" data-kind="size" data-idx="' + i + '">' + boardRowHtml(e, res.pool, "自由变量 " + e.size + " 位 · 最高") + "</button>";
               }).join("") + "</div>";
@@ -2944,7 +3431,7 @@ function renderLibrary(){
         var el = $("matchBox");
         var mc = computeMatch();
         var html = '<div class="score-box"><p class="score-head">条件匹配度（用户偏好档）</p>' +
-          '<p class="score-note"><b>先说清：这不是胜率预测。</b>它只数「每条样本符合你自己设定的偏好档有几个」，是条件匹配度，与上面的胜率排名无关，不要拿它当买卖标准。偏好档全部由你设定，系统不替你认定任何一档；系统只提供每个档位的客观统计（样本数、胜率、置信区间，在上面的榜单和手动筛选里看）。说直白：条件匹配度只管你自己手动点亮的偏好档；上面的“去掉变量”只管自动组合榜单，两套东西各干各的——去掉某个变量只是让它不进榜单组合，这里的匹配度照样按你设定的偏好档七位全算，不受那个开关影响。没设定的变量不计分，某条样本缺了已设定的那一位，那一位也不计入它的分母（缺失不算不匹配）。已选中的偏好档再点一次就取消选中，也可以点「未设定」清掉。<b>有效情况以你在表里的标注为准（是＝有效，否＝无效），系统不重新计算、不覆盖、不质疑——你说有效就有效。</b></p>';
+          '<p class="score-note"><b>先说清：这不是胜率预测。</b>它只数「每条样本符合你自己设定的偏好档有几个」，是条件匹配度，与上面的胜率排名无关，不要拿它当买卖标准。偏好档全部由你设定，系统不替你认定任何一档；系统只提供每个档位的客观统计（样本数、胜率、置信区间，在上面的榜单和手动筛选里看）。说直白：条件匹配度只管你自己手动点亮的偏好档；上面的“去掉变量”只管自动组合榜单，两套东西各干各的——去掉某个变量只是让它不进榜单组合，这里的匹配度照样按你设定的偏好档九位全算，不受那个开关影响。没设定的变量不计分，某条样本缺了已设定的那一位，那一位也不计入它的分母（缺失不算不匹配）。已选中的偏好档再点一次就取消选中，也可以点「未设定」清掉。<b>有效情况以你在表里的标注为准（是＝有效，否＝无效），系统不重新计算、不覆盖、不质疑——你说有效就有效。</b></p>';
         VARS.forEach(function (vd) {
           html += '<div class="pref-block"><div class="var-head"><span class="var-name">' + vd.name + '</span><span class="var-note">' +
             (state.pref[vd.key] ? "已设定：" + esc(optByVal(vd, state.pref[vd.key]).t) : "未设定（不计分）") +
@@ -2964,7 +3451,7 @@ function renderLibrary(){
         } else if (!mc.list.length) {
           html += '<p class="auto-empty">已设定的变量在数据里都没有可用数值，匹配度算不出来。</p>';
         } else {
-          html += '<p class="score-cover">共 ' + mc.used + ' 条样本参加计算（分母 = 你已设定的、且这条样本有数据的变量个数）。下面按覆盖变量集合分层、再按匹配度从高到低排：每组都写清覆盖变量数（这组实际验了几个 / 你一共设定了几个，如 1/' + mc.setVars.length + '、' + mc.setVars.length + '/' + mc.setVars.length + '）和具体验的是哪几个变量，不同变量集合的记录不混排——同样是符合 1/1，只验了 1 个变量的和验了 7 个变量的不是一回事。每组同时给出样本数、有效数、胜率和 Wilson 95% 置信区间——这里的胜率只是这批样本的事后统计，不是匹配度对未来的预测。</p>' +
+          html += '<p class="score-cover">共 ' + mc.used + ' 条样本参加计算（分母 = 你已设定的、且这条样本有数据的变量个数）。下面按覆盖变量集合分层、再按匹配度从高到低排：每组都写清覆盖变量数（这组实际验了几个 / 你一共设定了几个，如 1/' + mc.setVars.length + '、' + mc.setVars.length + '/' + mc.setVars.length + '）和具体验的是哪几个变量，不同变量集合的记录不混排——同样是符合 1/1，只验了 1 个变量的和验了 9 个变量的不是一回事。每组同时给出样本数、有效数、胜率和 Wilson 95% 置信区间——这里的胜率只是这批样本的事后统计，不是匹配度对未来的预测。</p>' +
             '<div class="score-list">' + mc.list.map(function (g) {
               var rate = (g.win / g.n * 100).toFixed(1);
               var presentNames = g.present.map(function (k) { return varDefOf(k) ? varDefOf(k).name : k; }).join("、");
@@ -2997,6 +3484,8 @@ function renderLibrary(){
         renderDataInfo();
         renderVars();
         renderResult();
+        renderPin();
+        renderPinList();
         renderLimit();
         if (SHOW_MATCH) renderMatch();
         if (SHOW_AUTO) {
@@ -3081,10 +3570,11 @@ function renderLibrary(){
         if (t === "否" || t === "无效" || t === "0") return 0;
         return null;
       }
-      // 标准格式：以用户 2026-11-24 给的 _______3_gu57.xlsx「详细」页为准，表头原文、同名同序：
-      // T日大盘环境、T+1日大盘环境、名称、组别、昨收、最高、换手率、量比、委比、T+1日收盘价、开盘涨幅、有效情况、是否涨停、是否跌停
-      // 应用实际读 10 列：T日大盘环境、名称、组别、换手率、量比、委比、开盘涨幅、有效情况、是否涨停、是否跌停；后续文件一律按此识别
-      var STANDARD_HEADERS = ["T日大盘环境", "T+1日大盘环境", "名称", "组别", "昨收", "最高", "换手率", "量比", "委比", "T+1日收盘价", "开盘涨幅", "有效情况", "是否涨停", "是否跌停"];
+      // 标准格式：以用户 2026-11-24 给的 _______3_gu57.xlsx「详细」页为准，表头原文、同名同序；
+      // 2026-12-04 在委比后面加了「内外比」「市净率」两列，共 16 列：
+      // T日大盘环境、T+1日大盘环境、名称、组别、昨收、最高、换手率、量比、委比、内外比、市净率、T+1日收盘价、开盘涨幅、有效情况、是否涨停、是否跌停
+      // 应用实际读 12 列：T日大盘环境、名称、组别、换手率、量比、委比、内外比、市净率、开盘涨幅、有效情况、是否涨停、是否跌停；后续文件一律按此识别
+      var STANDARD_HEADERS = ["T日大盘环境", "T+1日大盘环境", "名称", "组别", "昨收", "最高", "换手率", "量比", "委比", "内外比", "市净率", "T+1日收盘价", "开盘涨幅", "有效情况", "是否涨停", "是否跌停"];
       function normHdr(h) { return String(h === null || h === undefined ? "" : h).replace(/[\s　]+/g, "").replace(/＋/g, "+").replace(/[a-z]/g, function (c) { return c.toUpperCase(); }).trim(); }
       function parseBinCell(x) {
         if (x === null || x === undefined || x === "") return { b: null, invalid: false };
@@ -3127,6 +3617,8 @@ function renderLibrary(){
         ci.hs = findCol(function (h) { return h.indexOf("换手") >= 0; });
         ci.lb = findCol(function (h) { return h.indexOf("量比") >= 0; });
         ci.wb = findCol(function (h) { return h.indexOf("委比") >= 0; });
+        ci.nwb = findCol(function (h) { return h.indexOf("内外比") >= 0; });
+        ci.pb = findCol(function (h) { return h.indexOf("市净率") >= 0; });
         // 开盘列优先精确匹配「开盘涨幅」，避免把「开盘价」读错
         ci.op = findCol(function (h) { return h === "开盘涨幅"; });
         if (ci.op < 0) ci.op = findCol(function (h) { return h.indexOf("开盘涨幅") >= 0; });
@@ -3136,7 +3628,7 @@ function renderLibrary(){
         // 涨跌停认列：表头含「涨停」/「跌停」即是那一列，列里有字符就算（在行构建处判空）
         ci.up = findCol(function (h) { return h.indexOf("涨停") >= 0; });
         ci.dn = findCol(function (h) { return h.indexOf("跌停") >= 0; });
-        var colLabels = { mkt: "T日大盘环境", grp: "组别", hs: "换手率", lb: "量比", wb: "委比", op: "开盘涨幅", valid: "有效情况", name: "名称" };
+        var colLabels = { mkt: "T日大盘环境", grp: "组别", hs: "换手率", lb: "量比", wb: "委比", nwb: "内外比", pb: "市净率", op: "开盘涨幅", valid: "有效情况", name: "名称" };
         var missingCols = [];
         Object.keys(colLabels).forEach(function (k) { if (k !== "name" && ci[k] < 0) missingCols.push(colLabels[k]); });
         var out = [];
@@ -3155,16 +3647,21 @@ function renderLibrary(){
           if (w === null) { skippedNoValid++; continue; }
           var mParsed = ci.mkt >= 0 ? parseMktStrict(row2[ci.mkt]) : { m: null, invalid: false };
           if (mParsed.invalid) invalidMktCells++;
-          var hsCell = ci.hs >= 0 ? row2[ci.hs] : null, lbCell = ci.lb >= 0 ? row2[ci.lb] : null, wbCell = ci.wb >= 0 ? row2[ci.wb] : null, opCell = ci.op >= 0 ? row2[ci.op] : null;
+          var hsCell = ci.hs >= 0 ? row2[ci.hs] : null, lbCell = ci.lb >= 0 ? row2[ci.lb] : null, wbCell = ci.wb >= 0 ? row2[ci.wb] : null, nwbCell = ci.nwb >= 0 ? row2[ci.nwb] : null, pbCell = ci.pb >= 0 ? row2[ci.pb] : null, opCell = ci.op >= 0 ? row2[ci.op] : null;
           if (isInvalidNumCell(hsCell)) invalidNumCells++;
           if (isInvalidNumCell(lbCell)) invalidNumCells++;
           if (isInvalidNumCell(wbCell)) invalidNumCells++;
+          if (isInvalidNumCell(nwbCell)) invalidNumCells++;
+          if (isInvalidNumCell(pbCell)) invalidNumCells++;
           if (isInvalidNumCell(opCell)) invalidNumCells++;
           out.push({
             m: mParsed.m, g: g ? g.g : null, b: bVal,
             hs: ci.hs >= 0 ? parseNum(hsCell) : null,
             lb: ci.lb >= 0 ? parseNum(lbCell) : null,
             wb: ci.wb >= 0 ? parseNum(wbCell) : null,
+            nwb: ci.nwb >= 0 ? parseNum(nwbCell) : null,
+            // 市净率为负按缺失处理：解析后归一成 null，走现有的缺字段按位跳过（不进 < 1 档、不算完整行）
+            pb: (function () { var pv = ci.pb >= 0 ? parseNum(pbCell) : null; return (pv !== null && pv < 0) ? null : pv; })(),
             op: ci.op >= 0 ? parseNum(opCell) : null,
             w: w,
             up: ci.up >= 0 ? !isEmptyCell(row2[ci.up]) : false,
@@ -3212,7 +3709,7 @@ function renderLibrary(){
               }
             }
             if (!best) {
-              showErr("没读出数据：没按标准格式找到表头。标准格式就是你原文件那套——「详细」页第一行要有这 8 列：T日大盘环境、名称、组别、换手率、量比、委比、开盘涨幅、有效情况，表头一个字都不要改。用下面的模板重存一份再传，就不会读失败。");
+              showErr("没读出数据：没按标准格式找到表头。标准格式就是你原文件那套——「详细」页第一行要有这 10 列：T日大盘环境、名称、组别、换手率、量比、委比、内外比、市净率、开盘涨幅、有效情况，表头一个字都不要改。用下面的模板重存一份再传，就不会读失败。");
               return;
             }
             state.data = best;
@@ -3221,6 +3718,7 @@ function renderLibrary(){
             state.dataMeta = { skippedNoValid: bestMeta ? (bestMeta.skippedNoValid || 0) : 0, invalidNumCells: bestMeta ? (bestMeta.invalidNumCells || 0) : 0, invalidIntervalCells: bestMeta ? (bestMeta.invalidIntervalCells || 0) : 0, invalidMktCells: bestMeta ? (bestMeta.invalidMktCells || 0) : 0, invalidValidCells: 0 };
             VARS.forEach(function (v) { state.sel[v.key] = "all"; });
             state.limitMode = null;
+            state.pins = [];
             state.limitCols = { up: !!(bestMeta && bestMeta.hasUpCol), dn: !!(bestMeta && bestMeta.hasDnCol) };
             renderAll();
             var now = new Date();
@@ -3231,7 +3729,7 @@ function renderLibrary(){
             if (bestMeta && bestMeta.invalidNumCells) extra += "有 " + bestMeta.invalidNumCells + " 格数字格式异常（整格不是纯数字），已按缺失处理。";
             if (bestMeta && bestMeta.invalidIntervalCells) extra += "有 " + bestMeta.invalidIntervalCells + " 格区间格式异常（不符合预设格式），已按缺区间处理。";
             if (bestMeta && bestMeta.invalidMktCells) extra += "有 " + bestMeta.invalidMktCells + " 格 T日大盘写法无法严格识别，已按缺失处理。";
-            showSync("<b>已同步更新 ✓</b> 已按标准格式读入「" + esc(bestSheet) + "」页，共 <b>" + best.length + "</b> 条。七位密码每个档后面的数量、实时胜率已全部按新表重算（" + hh + ":" + mm + ":" + ss + "）。以后更新表格，改完重新传这个文件就行，应用每次都同步到最新一份。" + esc(extra));
+            showSync("<b>已同步更新 ✓</b> 已按标准格式读入「" + esc(bestSheet) + "」页，共 <b>" + best.length + "</b> 条。九位密码每个档后面的数量、实时胜率已全部按新表重算（" + hh + ":" + mm + ":" + ss + "）。以后更新表格，改完重新传这个文件就行，应用每次都同步到最新一份。" + esc(extra));
           } catch (ex) {
             showErr("这个文件没解析成功：确认是 .xlsx / .xls / .csv 且按标准格式存的，再试一次。");
           }
@@ -3243,15 +3741,15 @@ function renderLibrary(){
         if (typeof XLSX === "undefined") { showErr("解析表格的组件没加载出来（可能断网了），刷新页面再下载模板。"); return; }
         var aoa = [
           STANDARD_HEADERS.slice(),
-          ["跌", "", "示例-风范股份", "A组0-1", "", "", 2.24, 1.33, "", "", "", "是", "", ""],
-          ["涨", "", "示例-粤芯半导-U", "B组8-9", "", "", 37.10, 1.37, 63.04, "", -0.14, "是", "", ""],
-          ["跌", "", "示例-金龙机电", "C组", "", "", 2.22, 1.05, "", "", "", "是", "", ""]
+          ["跌", "", "示例-风范股份", "A组0-1", "", "", 2.24, 1.33, "", "", "", "", "", "是", "", ""],
+          ["涨", "", "示例-粤芯半导-U", "B组8-9", "", "", 37.10, 1.37, 63.04, "", "", "", -0.14, "是", "", ""],
+          ["跌", "", "示例-金龙机电", "C组", "", "", 2.22, 1.05, "", "", "", "", "", "是", "", ""]
         ];
         var ws = XLSX.utils.aoa_to_sheet(aoa);
-        ws["!cols"] = [{ wch: 13 }, { wch: 14 }, { wch: 18 }, { wch: 11 }, { wch: 8 }, { wch: 8 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 13 }, { wch: 11 }, { wch: 11 }, { wch: 10 }, { wch: 10 }];
+        ws["!cols"] = [{ wch: 13 }, { wch: 14 }, { wch: 18 }, { wch: 11 }, { wch: 8 }, { wch: 8 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 13 }, { wch: 11 }, { wch: 11 }, { wch: 10 }, { wch: 10 }];
         var wb2 = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb2, ws, "详细");
-        var note = XLSX.utils.aoa_to_sheet([["标准格式说明（和你原文件 _______3_gu57.xlsx 的「详细」页一致）"], ["1. 工作表名用「详细」，第一行是表头，14 列同名同序，一个字都不要改：T日大盘环境、T+1日大盘环境、名称、组别、昨收、最高、换手率、量比、委比、T+1日收盘价、开盘涨幅、有效情况、是否涨停、是否跌停"], ["2. 应用实际读 10 列：T日大盘环境、名称、组别、换手率、量比、委比、开盘涨幅、有效情况、是否涨停、是否跌停；其余列原样留着，不用管"], ["3. 组别写法和原文件一样，连着写、不要空格不要 % 号：A组0-1 / B组6-7 / C组（C 组不写区间）"], ["4. T日大盘环境只写涨或跌（别和 T+1日大盘环境弄混）；有效情况只写是或否"], ["5. 换手率/委比/开盘涨幅是数字，可为负；缺哪个数就空着，不要删列、不要改表头"], ["6. 以后更新表格：在这个格式上往下加行、补字段，另存为 .xlsx 传回实验室，应用自动同步更新全部结果"], ["7. 是否涨停/是否跌停：列里有字符就算（是/曾/停牌都算），没有就空着；第五步涨跌停按这两列认，只变暗密码、不算胜率"]]);
+        var note = XLSX.utils.aoa_to_sheet([["标准格式说明（和你原文件 _______3_gu57.xlsx 的「详细」页一致）"], ["1. 工作表名用「详细」，第一行是表头，16 列同名同序，一个字都不要改：T日大盘环境、T+1日大盘环境、名称、组别、昨收、最高、换手率、量比、委比、内外比、市净率、T+1日收盘价、开盘涨幅、有效情况、是否涨停、是否跌停"], ["2. 应用实际读 12 列：T日大盘环境、名称、组别、换手率、量比、委比、内外比、市净率、开盘涨幅、有效情况、是否涨停、是否跌停；其余列原样留着，不用管"], ["3. 组别写法和原文件一样，连着写、不要空格不要 % 号：A组0-1 / B组6-7 / C组（C 组不写区间）"], ["4. T日大盘环境只写涨或跌（别和 T+1日大盘环境弄混）；有效情况只写是或否"], ["5. 换手率/委比/内外比/市净率/开盘涨幅是数字，可为负（市净率为负按缺失处理）；缺哪个数就空着，不要删列、不要改表头"], ["6. 以后更新表格：在这个格式上往下加行、补字段，另存为 .xlsx 传回实验室，应用自动同步更新全部结果"], ["7. 是否涨停/是否跌停：列里有字符就算（是/曾/停牌都算），没有就空着；第五步涨跌停按这两列认，只变暗密码、不算胜率"]]);
         XLSX.utils.book_append_sheet(wb2, note, "说明");
         XLSX.writeFile(wb2, "看着吧实验室-标准格式模板.xlsx");
       }
@@ -3272,6 +3770,9 @@ function renderLibrary(){
       fi.addEventListener("change", function () {
         if (fi.files && fi.files.length) handleFile(fi.files[0]);
         fi.value = "";
+      });
+      $("rateSticky").addEventListener("click", function () {
+        $("verdict").scrollIntoView({ behavior: "smooth", block: "center" });
       });
       $("tplBtn").addEventListener("click", downloadTemplate);
       $("resetBtn").addEventListener("click", function () {
