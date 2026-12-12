@@ -15,8 +15,8 @@ android {
         applicationId = "com.dache.app"
         minSdk = 24
         targetSdk = 34
-        versionCode = 11
-        versionName = "0.1.10"
+        versionCode = 12
+        versionName = "0.1.11"
     }
 
     // BuildConfig.VERSION_NAME 供原生桥 getAppVersion() 使用；AGP 8 默认行为之外再显式打开一次。

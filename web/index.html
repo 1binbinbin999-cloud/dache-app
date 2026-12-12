@@ -483,8 +483,8 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
       /* 跟手细条：胜率（数字+信号灯）+ 定住 + 重置压成一行，置于实验室标题上方、钉在页面最顶部，实验室里滚到哪儿整条都跟着不动，点胜率跳到第三步完整结果 */
       .lab-sticky {
         position: sticky;
-        top: 0;
-        z-index: 100;
+        top: var(--topbar-h, 59px);
+        z-index: 20;
         display: grid;
         grid-template-columns: auto auto minmax(0, 1fr) auto;
         align-items: center;
@@ -686,12 +686,13 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
       }
       .pin-close:hover { color: var(--ink); }
       /* 多组定住列表：收在跟随条内部、第一行下边单独占满一整行，跟着跟随条一起钉在顶部；无定住时空容器不占地方、跟随条不增高 */
-      #pinList { grid-column: 1 / -1; margin-top: 2px; display: flex; flex-direction: column; gap: 8px; max-height: 240px; overflow-y: auto; }
+      #pinList { grid-column: 1 / -1; margin-top: 2px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 240px; overflow-y: auto; overscroll-behavior: contain; }
       #pinList:empty { display: none; }
       /* 选出/有效：不在收起的卡片头上，只在展开内容里九项清单下边一行小字显示 */
       .pin-detail-counts { margin-top: 6px; font-size: 13px; color: var(--ink2); font-variant-numeric: tabular-nums; }
       .pin-detail-counts b { color: var(--ink); }
       .pin-detail-counts .pv { color: #70c99c; }
+      .pin-card.is-open { grid-column: 1 / -1; }
       .pin-card {
         background: #111A2B;
         border: 1px solid #34415D;
@@ -1189,7 +1190,7 @@ function nowISO(){ return new Date().toISOString(); }
 function fmtTime(iso){ if(!iso) return "暂无"; var d=new Date(iso); return isNaN(d.getTime())?"暂无":d.toLocaleString("zh-CN",{hour12:false}); }
 function uid(){ return Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4); }
 
-var APP_VERSION = "0.1.10";
+var APP_VERSION = "0.1.11";
 var VERSION_URL = "https://raw.githubusercontent.com/1binbinbin999-cloud/dache-app/main/version.json";
 var LS_REC = "dache.readings", LS_DEL = "dache.deleted", LS_SYNC = "dache.sync";
 var VAULT_KEY = "dache.vault", TOKEN_KEY = "dache.token";
@@ -1693,6 +1694,13 @@ function autoSync(){
 }
 window.autoSync = autoSync;
 $("ver-top").textContent = APP_VERSION;
+/* 跟随条钉在顶栏下方：量顶栏实际高度写进 CSS 变量，窗口尺寸变化时重测 */
+function setTopbarH(){
+  var tb = document.querySelector(".topbar");
+  if (tb) document.documentElement.style.setProperty("--topbar-h", tb.offsetHeight + "px");
+}
+setTopbarH();
+window.addEventListener("resize", setTopbarH);
 
 /* ================= 实时汇率（登录界面·登录前密码页，免登录） =================
    数据源：Frankfurter 优先，失败换 open.er-api.com；均为免费免 key。
