@@ -1065,7 +1065,7 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
           <div class="data-err" id="dataErr"></div>
           <details class="fmt-box">
             <summary class="fmt-title">标准格式与模板下载<span class="fmt-open-hint">收起中，需要时点开</span></summary>
-            <p class="fmt-desc">文件类型 .xlsx（也兼容 .xls / .csv）· 工作表用「详细」页，第一行是表头，和你原文件一模一样，只在委比后面多了「内外比」「市净率」两列：T日大盘环境、T+1日大盘环境、名称、组别、昨收、最高、换手率、量比、委比、内外比、市净率、T+1日收盘价、开盘涨幅、有效情况、是否涨停、是否跌停。表头名字一个字都不要改；应用实际读其中 12 列：下表这 10 列，再加「是否涨停」「是否跌停」两列（第五步涨跌停用，列里有字符就算）；其余列（昨收、最高、T+1 那几列）原样留着、不用管。列的顺序可以换，但这 10 列不能少、不能改名。数据从表头下一行开始，一行一只票。以后补数据、补字段，都在这个格式上往下加行，重新传上来即可同步。</p>
+            <p class="fmt-desc">文件类型 .xlsx（也兼容 .xls / .csv）· 工作表用「详细」页，第一行是表头，和你原文件一模一样，只在委比后面多了「内外盘」「市净值率」两列：T日大盘环境、T+1日大盘环境、名称、组别、昨收、最高、换手率、量比、委比、内外盘、市净值率、T+1日收盘价、开盘涨幅、有效情况、是否涨停、是否跌停。表头名字一个字都不要改；应用实际读其中 12 列：下表这 10 列，再加「是否涨停」「是否跌停」两列（第五步涨跌停用，列里有字符就算）；其余列（昨收、最高、T+1 那几列）原样留着、不用管。列的顺序可以换，但这 10 列不能少、不能改名。数据从表头下一行开始，一行一只票。以后补数据、补字段，都在这个格式上往下加行，重新传上来即可同步。</p>
             <div class="fmt-scroll">
               <table class="fmt-table">
                 <thead><tr><th>列（表头原文）</th><th>怎么写</th><th>例子</th><th>缺了会怎样</th></tr></thead>
@@ -1076,8 +1076,8 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
                   <tr><td><b>换手率</b></td><td>数字，单位 %，可带 % 号</td><td><code>5.34</code> / <code>5.34%</code></td><td>缺了：换手率那一位选不了它</td></tr>
                   <tr><td><b>量比</b></td><td>数字</td><td><code>1.85</code></td><td>缺了：量比那一位选不了它</td></tr>
                   <tr><td><b>委比</b></td><td>数字，单位 %，可带 % 号，可为负数</td><td><code>63.04</code> / <code>-40.77</code></td><td>缺了：委比那一位选不了它</td></tr>
-                  <tr><td><b>内外比</b></td><td>数字，内盘 ÷ 外盘。同花顺表头里就有这一列，收盘后记下来——它跟委比一样当天才有，过去了补不回来</td><td><code>0.85</code> / <code>1.42</code></td><td>缺了：内外比那一位选不了它</td></tr>
-                  <tr><td><b>市净率</b></td><td>数字，股价 ÷ 每股净资产；小于 1 就是破净。历史能从同花顺翻出来补</td><td><code>0.72</code> / <code>2.35</code></td><td>缺了：市净率那一位选不了它</td></tr>
+                  <tr><td><b>内外盘</b></td><td>数字，外盘 ÷ 内盘。同花顺表头里就有这一列，收盘后记下来——它跟委比一样当天才有，过去了补不回来</td><td><code>0.85</code> / <code>1.42</code></td><td>缺了：内外盘那一位选不了它</td></tr>
+                  <tr><td><b>市净值率</b></td><td>数字，股价 ÷ 每股净资产；小于 1 就是破净。历史能从同花顺翻出来补</td><td><code>0.72</code> / <code>2.35</code></td><td>缺了：市净值率那一位选不了它</td></tr>
                   <tr><td><b>开盘涨幅</b></td><td>数字，单位 %，涨为正、跌为负，0 就是平开（这是 T+1 日的开盘涨幅）</td><td><code>0.94</code> / <code>-1.03</code> / <code>0</code></td><td>缺了：开盘那一位选不了它</td></tr>
                   <tr><td><b>有效情况</b></td><td>严格只认「是 / 有效 / 1」为有效、「否 / 无效 / 0」为无效，其他写法一律无法识别——<b>这一列必填</b></td><td><code>是</code> / <code>否</code></td><td>缺了或写法无法识别：没法算胜率，这一行跳过并在数据栏标明跳过行数</td></tr>
                   <tr><td><b>是否涨停</b></td><td>涨停了就在列里写字，<b>有字符就算涨停</b>（是 / 曾 / 停牌都算）；没涨停就空着</td><td><code>是</code> / <code>曾</code></td><td>缺了或整列空着：第五步「涨停」没有可认的数据</td></tr>
@@ -1087,7 +1087,7 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
             </div>
             <div class="fmt-actions">
               <button type="button" class="btn" id="tplBtn">下载标准格式模板 (.xlsx)</button>
-              <span class="fmt-note">模板里已带好「详细」页，16 列同名同序（比原文件多了「内外比」「市净率」两列，排在委比后面），照着填就不会读失败。</span>
+              <span class="fmt-note">模板里已带好「详细」页，16 列同名同序（比原文件多了「内外盘」「市净值率」两列，排在委比后面），照着填就不会读失败。</span>
             </div>
           </details>
         </div>
@@ -1129,7 +1129,7 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
           <span class="step-no">四</span>
           <div>
             <h2 id="s4">自动组合：三张榜单，分开看</h2>
-            <p class="hint">榜单拆开，不混排：5 位组合和 9 位组合用的样本不一样多，不再抢同一个排名。三张榜各排各的——① 历史基础榜：前 5 位变量（今天大盘、组别、区间、换手率、量比），用全部数据，前 5 位是从一开始就累积下来的地基，一条不丢；② 同样本基准榜：同样是前 5 位变量，只用有委比、内外比、市净率、开盘的完整行，和扩展榜同一批样本，专门看后加的四个变量到底有没有增加价值；③ 扩展变量榜：全部 9 位变量，只用完整行，后加的变量是往上加层，不是换地基。每个组合都写清样本数 N、有效数、胜率、Wilson 95% 置信区间和本榜样本池 M；入榜门槛固定为 10 条：样本数 N &lt; 10 的组合不显示，N ≥ 10 的组合才进主榜。榜单随数据实时更新：上传新表或切换方向后，三张榜按固定规则重算、重排。卡片上方可以选 T 日大盘方向（三张榜只算这个方向的样本）、去掉不想进组合的变量——说直白：去掉变量只管自动组合榜单，去掉的变量不进榜单组合。主榜（每张榜的前 20 名）排序已改：先按自由变量位数从多到少（变量多的在前），同位数里再按胜率从高到低，胜率相同再按有效数；只在每张榜内排、不跨榜。变量越多、命中样本通常越少，仍要结合 Wilson 区间看。每张榜里还按自由变量位数（不含已固定的大盘方向）分档，每档只在本榜内留一个最高，不跨榜比。每张榜还各有一条「叠加路径」：从大盘方向起步，在上一步的基础上逐个试加还没用的变量和它的全部档位，只接胜率最高的那一位，选出不到 10 条的候选不进链子，一直叠到变量用完；叠不动了就停在那一步并写明原因。链子是贪心的（每步只接上一步的最优），可能错过不包含上一步的更优组合，每档真正的最优看分档最高，两者对照着看。点任意一行，这个组合就填回第二步的手动档，你能接着看它选出来的票。有效定义写死：有效情况以你在表里的标注为准（是＝有效，否＝无效），系统不重新计算、不覆盖、不质疑——你说有效就有效。</p>
+            <p class="hint">榜单拆开，不混排：5 位组合和 9 位组合用的样本不一样多，不再抢同一个排名。三张榜各排各的——① 历史基础榜：前 5 位变量（今天大盘、组别、区间、换手率、量比），用全部数据，前 5 位是从一开始就累积下来的地基，一条不丢；② 同样本基准榜：同样是前 5 位变量，只用有委比、内外盘、市净值率、开盘的完整行，和扩展榜同一批样本，专门看后加的四个变量到底有没有增加价值；③ 扩展变量榜：全部 9 位变量，只用完整行，后加的变量是往上加层，不是换地基。每个组合都写清样本数 N、有效数、胜率、Wilson 95% 置信区间和本榜样本池 M；入榜门槛固定为 10 条：样本数 N &lt; 10 的组合不显示，N ≥ 10 的组合才进主榜。榜单随数据实时更新：上传新表或切换方向后，三张榜按固定规则重算、重排。卡片上方可以选 T 日大盘方向（三张榜只算这个方向的样本）、去掉不想进组合的变量——说直白：去掉变量只管自动组合榜单，去掉的变量不进榜单组合。主榜（每张榜的前 20 名）排序已改：先按自由变量位数从多到少（变量多的在前），同位数里再按胜率从高到低，胜率相同再按有效数；只在每张榜内排、不跨榜。变量越多、命中样本通常越少，仍要结合 Wilson 区间看。每张榜里还按自由变量位数（不含已固定的大盘方向）分档，每档只在本榜内留一个最高，不跨榜比。每张榜还各有一条「叠加路径」：从大盘方向起步，在上一步的基础上逐个试加还没用的变量和它的全部档位，只接胜率最高的那一位，选出不到 10 条的候选不进链子，一直叠到变量用完；叠不动了就停在那一步并写明原因。链子是贪心的（每步只接上一步的最优），可能错过不包含上一步的更优组合，每档真正的最优看分档最高，两者对照着看。点任意一行，这个组合就填回第二步的手动档，你能接着看它选出来的票。有效定义写死：有效情况以你在表里的标注为准（是＝有效，否＝无效），系统不重新计算、不覆盖、不质疑——你说有效就有效。</p>
           </div>
         </div>
         <div class="card">
@@ -1189,7 +1189,7 @@ function nowISO(){ return new Date().toISOString(); }
 function fmtTime(iso){ if(!iso) return "暂无"; var d=new Date(iso); return isNaN(d.getTime())?"暂无":d.toLocaleString("zh-CN",{hour12:false}); }
 function uid(){ return Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4); }
 
-var APP_VERSION = "0.1.9";
+var APP_VERSION = "0.1.10";
 var VERSION_URL = "https://raw.githubusercontent.com/1binbinbin999-cloud/dache-app/main/version.json";
 var LS_REC = "dache.readings", LS_DEL = "dache.deleted", LS_SYNC = "dache.sync";
 var VAULT_KEY = "dache.vault", TOKEN_KEY = "dache.token";
@@ -2616,11 +2616,11 @@ function renderLibrary(){
             band("w4", "40 以上", 40, Infinity)],
           bigOpts: [band("WB1", "负数（< 0）", -Infinity, 0), band("WB2", "0–40", 0, 40), band("WB3", "40 以上", 40, Infinity)],
           match: bandMatch("wb") },
-        { key: "nwb", no: "第七位", name: "内外比", note: "内盘 ÷ 外盘；< 1 是买的主动，1 以上是卖的主动；当天才有，收盘定格",
+        { key: "nwb", no: "第七位", name: "内外盘", note: "外盘 ÷ 内盘；1 以上是买的主动，< 1 是卖的主动；当天才有，收盘定格",
           opts: [{ v: "all", t: "全部" },
             band("n1", "< 1", -Infinity, 1), band("n2", "1 以上", 1, Infinity)],
           match: bandMatch("nwb") },
-        { key: "pb", no: "第八位", name: "市净率", note: "股价 ÷ 每股净资产；< 1 是破净；负数按缺失处理",
+        { key: "pb", no: "第八位", name: "市净值率", note: "股价 ÷ 每股净资产；< 1 是破净；负数按缺失处理",
           opts: [{ v: "all", t: "全部" },
             band("p1", "< 1", -Infinity, 1), band("p2", "1–1.5", 1, 1.5), band("p3", "1.5–2", 1.5, 2),
             band("p4", "2–3", 2, 3), band("p5", "3 以上", 3, Infinity)],
@@ -2705,13 +2705,13 @@ function renderLibrary(){
         if (vd.bigOpts) for (var j = 0; j < vd.bigOpts.length; j++) if (vd.bigOpts[j].v === v) return vd.bigOpts[j];
         return vd.opts[0];
       }
-      // 组合写成一句话，跟用户举的格式一样：大盘涨，A 组，0–1%，换手率 0–1%，量比 0–1，委比 0–10，内外比 < 1，市净率 1–2，开盘涨
+      // 组合写成一句话，跟用户举的格式一样：大盘涨，A 组，0–1%，换手率 0–1%，量比 0–1，委比 0–10，内外盘 < 1，市净值率 1–2，开盘涨
       function labelFor(vd, o) {
         if (vd.key === "hs") return "换手率 " + o.t;
         if (vd.key === "lb") return "量比 " + o.t;
         if (vd.key === "wb") return "委比 " + o.t;
-        if (vd.key === "nwb") return "内外比 " + o.t;
-        if (vd.key === "pb") return "市净率 " + o.t;
+        if (vd.key === "nwb") return "内外盘 " + o.t;
+        if (vd.key === "pb") return "市净值率 " + o.t;
         if (vd.key === "op") return o.t.split("（")[0];
         return o.t;
       }
@@ -2753,8 +2753,8 @@ function renderLibrary(){
         if (miss.hs) missParts.push("<b>" + miss.hs + "</b> 条缺换手率");
         if (miss.lb) missParts.push("<b>" + miss.lb + "</b> 条缺量比");
         if (miss.wb) missParts.push("<b>" + miss.wb + "</b> 条缺委比");
-        if (miss.nwb) missParts.push("<b>" + miss.nwb + "</b> 条缺内外比");
-        if (miss.pb) missParts.push("<b>" + miss.pb + "</b> 条缺市净率");
+        if (miss.nwb) missParts.push("<b>" + miss.nwb + "</b> 条缺内外盘");
+        if (miss.pb) missParts.push("<b>" + miss.pb + "</b> 条缺市净值率");
         if (miss.op) missParts.push("<b>" + miss.op + "</b> 条缺开盘涨幅");
         var extraParts = [];
         var dm = state.dataMeta || {};
@@ -3158,9 +3158,9 @@ function renderLibrary(){
         { id: "boardBase", name: "历史基础榜", keys: ["mkt", "grp", "bin", "hs", "lb"], complete: false,
           desc: "前 5 位变量（今天大盘、组别、区间、换手率、量比）· 全部数据参加——前 5 位是从一开始就累积下来的地基，一条不丢" },
         { id: "boardBench", name: "同样本基准榜", keys: ["mkt", "grp", "bin", "hs", "lb"], complete: true,
-          desc: "前 5 位变量 · 只用有委比、内外比、市净率和开盘的完整行，和扩展变量榜同一批样本——两榜一比，就知道后加的四个变量到底有没有增加价值" },
+          desc: "前 5 位变量 · 只用有委比、内外盘、市净值率和开盘的完整行，和扩展变量榜同一批样本——两榜一比，就知道后加的四个变量到底有没有增加价值" },
         { id: "boardExt", name: "扩展变量榜", keys: ["mkt", "grp", "bin", "hs", "lb", "wb", "nwb", "pb", "op"], complete: true,
-          desc: "全部 9 位变量（在前 5 位上加委比、内外比、市净率、明天开盘）· 只用完整行——后加的变量是往上加层，不是换地基" }
+          desc: "全部 9 位变量（在前 5 位上加委比、内外盘、市净值率、明天开盘）· 只用完整行——后加的变量是往上加层，不是换地基" }
       ];
       // ---------- 叠加路径：贪心链，从大盘方向起步，一步只接当时胜率最高的一位 ----------
       // 每步在上一步组合的基础上，试遍还没用的变量的全部档位，只留命中 N ≥ 10 的候选，取胜率最高的一个接上；
@@ -3338,7 +3338,7 @@ function renderLibrary(){
         var comp = state.data.filter(isCompleteRow).length;
         var minN = 10;
         var exclNames = EXCLUDE_KEYS.filter(function (k) { return state.autoExclude[k]; }).map(function (k) { return varDefOf(k).name; });
-        $("boardSummary").textContent = "当前数据共 " + total + " 条样本，其中有委比、内外比、市净率和开盘的完整行 " + comp + " 条。" +
+        $("boardSummary").textContent = "当前数据共 " + total + " 条样本，其中有委比、内外盘、市净值率和开盘的完整行 " + comp + " 条。" +
           "三张榜现在只算 T 日大盘" + (state.autoMkt === "up" ? "涨" : "跌") + "这个方向的样本" +
           (exclNames.length ? "；已去掉的变量（" + exclNames.join("、") + "）不进榜单组合" : "；没有去掉任何变量") + "。" +
           "历史基础榜用全部数据里的这个方向；同样本基准榜和扩展变量榜用完整行里的这个方向，本榜样本池 M 就是各榜实际用的行数，和每个组合命中 N 是两回事：胜率 = 有效 / 命中 N，不是除以 M。" +
@@ -3571,10 +3571,10 @@ function renderLibrary(){
         return null;
       }
       // 标准格式：以用户 2026-11-24 给的 _______3_gu57.xlsx「详细」页为准，表头原文、同名同序；
-      // 2026-12-04 在委比后面加了「内外比」「市净率」两列，共 16 列：
-      // T日大盘环境、T+1日大盘环境、名称、组别、昨收、最高、换手率、量比、委比、内外比、市净率、T+1日收盘价、开盘涨幅、有效情况、是否涨停、是否跌停
-      // 应用实际读 12 列：T日大盘环境、名称、组别、换手率、量比、委比、内外比、市净率、开盘涨幅、有效情况、是否涨停、是否跌停；后续文件一律按此识别
-      var STANDARD_HEADERS = ["T日大盘环境", "T+1日大盘环境", "名称", "组别", "昨收", "最高", "换手率", "量比", "委比", "内外比", "市净率", "T+1日收盘价", "开盘涨幅", "有效情况", "是否涨停", "是否跌停"];
+      // 2026-12-04 在委比后面加了「内外盘」「市净值率」两列，共 16 列：
+      // T日大盘环境、T+1日大盘环境、名称、组别、昨收、最高、换手率、量比、委比、内外盘、市净值率、T+1日收盘价、开盘涨幅、有效情况、是否涨停、是否跌停
+      // 应用实际读 12 列：T日大盘环境、名称、组别、换手率、量比、委比、内外盘、市净值率、开盘涨幅、有效情况、是否涨停、是否跌停；后续文件一律按此识别
+      var STANDARD_HEADERS = ["T日大盘环境", "T+1日大盘环境", "名称", "组别", "昨收", "最高", "换手率", "量比", "委比", "内外盘", "市净值率", "T+1日收盘价", "开盘涨幅", "有效情况", "是否涨停", "是否跌停"];
       function normHdr(h) { return String(h === null || h === undefined ? "" : h).replace(/[\s　]+/g, "").replace(/＋/g, "+").replace(/[a-z]/g, function (c) { return c.toUpperCase(); }).trim(); }
       function parseBinCell(x) {
         if (x === null || x === undefined || x === "") return { b: null, invalid: false };
@@ -3617,8 +3617,10 @@ function renderLibrary(){
         ci.hs = findCol(function (h) { return h.indexOf("换手") >= 0; });
         ci.lb = findCol(function (h) { return h.indexOf("量比") >= 0; });
         ci.wb = findCol(function (h) { return h.indexOf("委比") >= 0; });
-        ci.nwb = findCol(function (h) { return h.indexOf("内外比") >= 0; });
-        ci.pb = findCol(function (h) { return h.indexOf("市净率") >= 0; });
+        ci.nwb = findCol(function (h) { return h.indexOf("内外盘") >= 0; });
+        if (ci.nwb < 0) ci.nwb = findCol(function (h) { return h.indexOf("内外比") >= 0; });
+        ci.pb = findCol(function (h) { return h.indexOf("市净值率") >= 0; });
+        if (ci.pb < 0) ci.pb = findCol(function (h) { return h.indexOf("市净率") >= 0; });
         // 开盘列优先精确匹配「开盘涨幅」，避免把「开盘价」读错
         ci.op = findCol(function (h) { return h === "开盘涨幅"; });
         if (ci.op < 0) ci.op = findCol(function (h) { return h.indexOf("开盘涨幅") >= 0; });
@@ -3628,7 +3630,7 @@ function renderLibrary(){
         // 涨跌停认列：表头含「涨停」/「跌停」即是那一列，列里有字符就算（在行构建处判空）
         ci.up = findCol(function (h) { return h.indexOf("涨停") >= 0; });
         ci.dn = findCol(function (h) { return h.indexOf("跌停") >= 0; });
-        var colLabels = { mkt: "T日大盘环境", grp: "组别", hs: "换手率", lb: "量比", wb: "委比", nwb: "内外比", pb: "市净率", op: "开盘涨幅", valid: "有效情况", name: "名称" };
+        var colLabels = { mkt: "T日大盘环境", grp: "组别", hs: "换手率", lb: "量比", wb: "委比", nwb: "内外盘", pb: "市净值率", op: "开盘涨幅", valid: "有效情况", name: "名称" };
         var missingCols = [];
         Object.keys(colLabels).forEach(function (k) { if (k !== "name" && ci[k] < 0) missingCols.push(colLabels[k]); });
         var out = [];
@@ -3660,7 +3662,7 @@ function renderLibrary(){
             lb: ci.lb >= 0 ? parseNum(lbCell) : null,
             wb: ci.wb >= 0 ? parseNum(wbCell) : null,
             nwb: ci.nwb >= 0 ? parseNum(nwbCell) : null,
-            // 市净率为负按缺失处理：解析后归一成 null，走现有的缺字段按位跳过（不进 < 1 档、不算完整行）
+            // 市净值率为负按缺失处理：解析后归一成 null，走现有的缺字段按位跳过（不进 < 1 档、不算完整行）
             pb: (function () { var pv = ci.pb >= 0 ? parseNum(pbCell) : null; return (pv !== null && pv < 0) ? null : pv; })(),
             op: ci.op >= 0 ? parseNum(opCell) : null,
             w: w,
@@ -3709,7 +3711,7 @@ function renderLibrary(){
               }
             }
             if (!best) {
-              showErr("没读出数据：没按标准格式找到表头。标准格式就是你原文件那套——「详细」页第一行要有这 10 列：T日大盘环境、名称、组别、换手率、量比、委比、内外比、市净率、开盘涨幅、有效情况，表头一个字都不要改。用下面的模板重存一份再传，就不会读失败。");
+              showErr("没读出数据：没按标准格式找到表头。标准格式就是你原文件那套——「详细」页第一行要有这 10 列：T日大盘环境、名称、组别、换手率、量比、委比、内外盘、市净值率、开盘涨幅、有效情况，表头一个字都不要改。用下面的模板重存一份再传，就不会读失败。");
               return;
             }
             state.data = best;
@@ -3749,7 +3751,7 @@ function renderLibrary(){
         ws["!cols"] = [{ wch: 13 }, { wch: 14 }, { wch: 18 }, { wch: 11 }, { wch: 8 }, { wch: 8 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 13 }, { wch: 11 }, { wch: 11 }, { wch: 10 }, { wch: 10 }];
         var wb2 = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb2, ws, "详细");
-        var note = XLSX.utils.aoa_to_sheet([["标准格式说明（和你原文件 _______3_gu57.xlsx 的「详细」页一致）"], ["1. 工作表名用「详细」，第一行是表头，16 列同名同序，一个字都不要改：T日大盘环境、T+1日大盘环境、名称、组别、昨收、最高、换手率、量比、委比、内外比、市净率、T+1日收盘价、开盘涨幅、有效情况、是否涨停、是否跌停"], ["2. 应用实际读 12 列：T日大盘环境、名称、组别、换手率、量比、委比、内外比、市净率、开盘涨幅、有效情况、是否涨停、是否跌停；其余列原样留着，不用管"], ["3. 组别写法和原文件一样，连着写、不要空格不要 % 号：A组0-1 / B组6-7 / C组（C 组不写区间）"], ["4. T日大盘环境只写涨或跌（别和 T+1日大盘环境弄混）；有效情况只写是或否"], ["5. 换手率/委比/内外比/市净率/开盘涨幅是数字，可为负（市净率为负按缺失处理）；缺哪个数就空着，不要删列、不要改表头"], ["6. 以后更新表格：在这个格式上往下加行、补字段，另存为 .xlsx 传回实验室，应用自动同步更新全部结果"], ["7. 是否涨停/是否跌停：列里有字符就算（是/曾/停牌都算），没有就空着；第五步涨跌停按这两列认，只变暗密码、不算胜率"]]);
+        var note = XLSX.utils.aoa_to_sheet([["标准格式说明（和你原文件 _______3_gu57.xlsx 的「详细」页一致）"], ["1. 工作表名用「详细」，第一行是表头，16 列同名同序，一个字都不要改：T日大盘环境、T+1日大盘环境、名称、组别、昨收、最高、换手率、量比、委比、内外盘、市净值率、T+1日收盘价、开盘涨幅、有效情况、是否涨停、是否跌停"], ["2. 应用实际读 12 列：T日大盘环境、名称、组别、换手率、量比、委比、内外盘、市净值率、开盘涨幅、有效情况、是否涨停、是否跌停；其余列原样留着，不用管"], ["3. 组别写法和原文件一样，连着写、不要空格不要 % 号：A组0-1 / B组6-7 / C组（C 组不写区间）"], ["4. T日大盘环境只写涨或跌（别和 T+1日大盘环境弄混）；有效情况只写是或否"], ["5. 换手率/委比/内外盘/市净值率/开盘涨幅是数字，可为负（市净值率为负按缺失处理）；缺哪个数就空着，不要删列、不要改表头"], ["6. 以后更新表格：在这个格式上往下加行、补字段，另存为 .xlsx 传回实验室，应用自动同步更新全部结果"], ["7. 是否涨停/是否跌停：列里有字符就算（是/曾/停牌都算），没有就空着；第五步涨跌停按这两列认，只变暗密码、不算胜率"]]);
         XLSX.utils.book_append_sheet(wb2, note, "说明");
         XLSX.writeFile(wb2, "看着吧实验室-标准格式模板.xlsx");
       }

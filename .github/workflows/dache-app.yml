@@ -1,7 +1,7 @@
-# 大车 APP 打包：Android APK，v0.1.9（只做安卓；Windows 版这次不构建、不发版）
+# 大车 APP 打包：Android APK，v0.1.10（只做安卓；Windows 版这次不构建、不发版）
 # 触发：android/、web/、windows/ 或本文件有推送时跑；也可手动跑（Actions 页 workflow_dispatch）。
-# 注意：版本号 v0.1.9 在本文件里写死（release job 的 tag_name 与文件名）。
-# 下一版发版时，把 v0.1.9 / dache-0.1.9.* / versionCode 一起改掉。
+# 注意：版本号 v0.1.10 在本文件里写死（release job 的 tag_name 与文件名）。
+# 下一版发版时，把 v0.1.10 / dache-0.1.10.* / versionCode 一起改掉。
 name: dache-app
 
 on:
@@ -52,12 +52,12 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease --stacktrace
       - name: Stage APK
-        run: cp android/app/build/outputs/apk/release/app-release.apk dache-0.1.9.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk dache-0.1.10.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: dache-0.1.9.apk
-          path: dache-0.1.9.apk
+          name: dache-0.1.10.apk
+          path: dache-0.1.10.apk
           if-no-files-found: error
 
   release:
@@ -69,14 +69,14 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           path: dist
-      - name: Create Release v0.1.9
+      - name: Create Release v0.1.10
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.9
-          name: 大车 v0.1.9
+          tag_name: v0.1.10
+          name: 大车 v0.1.10
           body: |
-            大车 v0.1.9（安卓）：实验室同步预览版 v52——九位密码（新增内外比、市净率两列，16 列标准格式）、市净率分档、定住（多组，卡片可展开看九项）、跟随条（胜率+定住+重置钉在顶部）、九宫分区。
+            大车 v0.1.10（安卓）：实验室表头识别修复：认用户列名「内外盘」「市净值率」（旧名「内外比」「市净率」兼容），界面文案与模板同步，内外盘定义为外盘÷内盘。
             首次打开需设置密码（至少 8 位）与恢复码（由你自己定）；以后每次进入都要输密码；同步需在首次设置里粘贴 dache-sync 令牌（可跳过）。
             安装：下载 APK 安装（需允许安装未知来源应用）；已装 v0.1.8 的直接覆盖安装，记录不丢。
           files: |
-            dist/dache-0.1.9.apk/dache-0.1.9.apk
+            dist/dache-0.1.10.apk/dache-0.1.10.apk
