@@ -255,15 +255,19 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
       .dropzone.drag { border-color: var(--gold); background: rgba(217, 180, 92, .08); }
       .dropzone .dz-title { font-size: 16.5px; font-weight: 700; color: var(--ink); }
       .dropzone .dz-sub { font-size: 13.5px; color: var(--dim); margin-top: 4px; }
-      .data-info { margin-top: 12px; font-size: 14px; color: var(--ink2); }
+      .data-info { margin-top: 8px; font-size: 13px; color: var(--ink2); }
+      .data-info summary { cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .data-info .data-detail { margin-top: 6px; line-height: 1.6; }
       .data-info b { color: var(--ink); }
       .data-info .src { color: var(--gold); font-weight: 700; }
       .data-err { margin-top: 10px; color: var(--red); font-size: 14px; display: none; }
       .data-actions { margin-top: 10px; display: none; }
-      .sync-ok { margin-top: 10px; border: 1px solid var(--green); background: rgba(92,184,119,.10); border-radius: 8px; padding: 10px 12px; font-size: 14px; color: var(--ink2); display: none; }
+      .sync-ok { margin-top: 8px; border: 1px solid var(--green); background: rgba(92,184,119,.10); border-radius: 8px; padding: 6px 10px; font-size: 13px; color: var(--ink2); display: none; }
+      .sync-ok summary { cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .sync-ok .data-detail { margin-top: 6px; line-height: 1.6; }
       .sync-ok b { color: var(--green); }
-      .fmt-box { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 14px; }
-      .fmt-title { font-weight: 700; font-size: 15px; cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; min-height: 2.25rem; }
+      .fmt-box { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+      .fmt-title { font-weight: 700; font-size: 14px; cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; min-height: 2.25rem; }
       .fmt-title::-webkit-details-marker { display: none; }
       .fmt-title::after { content: "▾"; color: var(--gold); font-size: 13px; transition: transform .15s; }
       .fmt-box[open] .fmt-title::after { transform: rotate(180deg); }
@@ -816,6 +820,17 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
       .rank-n { color: var(--dim); font-size: 13.5px; font-variant-numeric: tabular-nums; }
       .rank-combo { margin-top: 4px; font-size: 14.5px; color: var(--ink2); line-height: 1.55; }
       .rank-apply { color: var(--dim); font-size: 12.5px; margin-top: 2px; }
+      /* 名次走势小图：高度写死，天数再多（100/1000 天）行高不变 */
+      .rank-spark { display: block; width: 100%; height: 30px; margin-top: 6px; }
+      .rank-spark polyline { fill: none; stroke: var(--gold); stroke-width: 1.6; }
+      .rank-spark circle { fill: var(--gold); }
+      .rank-detail { margin-top: 6px; }
+      .rank-detail summary { cursor: pointer; color: var(--dim); font-size: 12.5px; }
+      .rank-detail-body { max-height: 180px; overflow-y: auto; margin-top: 6px; line-height: 1.7; }
+      /* 算到哪一天：默认藏折叠，点开只占四行高（按钮44px×4+行距8px×3=200px），
+         天数再多在框里上下滑，不占满屏幕 */
+      .stab-day-scroll { max-height: 200px; overflow-y: auto; margin-top: 8px; padding-right: 2px; }
+      .stab-day-row { display: flex; flex-wrap: wrap; gap: 8px; }
       .auto-empty { color: var(--ink2); font-size: 14.5px; margin-top: 14px; }
       .size-head { font-weight: 700; font-size: 15.5px; margin: 20px 0 0; }
       .size-note { color: var(--dim); font-size: 13px; margin: 2px 0 0; }
@@ -1044,7 +1059,7 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
 
         <header class="top">
         <h1>看着吧实验室</h1>
-        <p class="sub">九位密码筛选器：九个变量一位一位选，条件全部同时满足才算选出来，胜率按「有效情况」实时算。实验室默认没有数据——先把你的表按标准格式传上来，下面的筛选和胜率才会出内容；后续更新表格传上来，应用同步更新全部结果。</p>
+        <p class="sub">九位密码一位一位选，全对上的票才选出来，胜率按表里的「有效情况」算。先把表传上来，下面才有内容；以后加了新数据再传一次就行。</p>
       </header>
 
       <section aria-labelledby="s1">
@@ -1052,7 +1067,7 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
           <span class="step-no">一</span>
           <div>
             <h2 id="s1">数据</h2>
-            <p class="hint">只认一套标准格式（以你现在给的这份文件为准），格式说明和模板下载收在下面那一条里，需要时点开。后续表格只要按这个格式更新，传上来应用就同步更新：数据、每个档位后面的数量、实时胜率全部重算，不用改操作。</p>
+            <details><summary style="cursor:pointer">说明（点开看）</summary><p class="hint">表按老格式传就行，加了新数据再传一次。</p></details>
           </div>
         </div>
         <div class="card">
@@ -1099,7 +1114,7 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
           <span class="step-no">二</span>
           <div>
             <h2 id="s2">九位密码，逐位选</h2>
-            <p class="hint">每一位选一个档，「全部」就是这一位不设条件。某只票缺哪一位，那一位选了具体档它就不计入，但其余位照常能选、照常算——不会因为缺一位就整只扔掉；后面把那一位补上，重新传表就行。每个档后面只写一个数：在其余八位当前选择下，选这个档还剩多少只。一位一位选下去，数字实时跟着变——选中一个，再选中一个，后面的数量就是当前还剩多少。注意：某位缺数据的票算在「全部」里，不算在具体某档里，所以某一位各具体档的数字加起来可能小于「全部」的数字，这是缺数据造成的，不是漏算。</p>
+            <details><summary style="cursor:pointer">说明（点开看）</summary><p class="hint">一位一位选，档后面是还剩多少只；「全部」就是这一位不管。</p></details>
           </div>
         </div>
         <div class="card">
@@ -1112,7 +1127,7 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
           <span class="step-no">三</span>
           <div>
             <h2 id="s3">实时胜率</h2>
-            <p class="hint">九位一改，这里立刻重算。每个组合都写清有效样本有多少条。符合条件的票收在下面那一条里，点开看名单，绿点是有效、红点是无效。</p>
+            <p class="hint">密码一改，这里马上重算。对上的票在下面，点开看名单，绿点是有效、红点是无效。</p>
           </div>
         </div>
         <div class="verdict" id="verdict" aria-live="polite"></div>
@@ -1130,7 +1145,7 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
           <span class="step-no">四</span>
           <div>
             <h2 id="s4">自动组合：三张榜单，分开看</h2>
-            <p class="hint">榜单拆开，不混排：5 位组合和 9 位组合用的样本不一样多，不再抢同一个排名。三张榜各排各的——① 历史基础榜：前 5 位变量（今天大盘、组别、区间、换手率、量比），用全部数据，前 5 位是从一开始就累积下来的地基，一条不丢；② 同样本基准榜：同样是前 5 位变量，只用有委比、内外盘、市净值率、开盘的完整行，和扩展榜同一批样本，专门看后加的四个变量到底有没有增加价值；③ 扩展变量榜：全部 9 位变量，只用完整行，后加的变量是往上加层，不是换地基。每个组合都写清样本数 N、有效数、胜率、Wilson 95% 置信区间和本榜样本池 M；入榜门槛固定为 10 条：样本数 N &lt; 10 的组合不显示，N ≥ 10 的组合才进主榜。榜单随数据实时更新：上传新表或切换方向后，三张榜按固定规则重算、重排。卡片上方可以选 T 日大盘方向（三张榜只算这个方向的样本）、去掉不想进组合的变量——说直白：去掉变量只管自动组合榜单，去掉的变量不进榜单组合。主榜（每张榜的前 20 名）排序已改：先按自由变量位数从多到少（变量多的在前），同位数里再按胜率从高到低，胜率相同再按有效数；只在每张榜内排、不跨榜。变量越多、命中样本通常越少，仍要结合 Wilson 区间看。每张榜里还按自由变量位数（不含已固定的大盘方向）分档，每档只在本榜内留一个最高，不跨榜比。每张榜还各有一条「叠加路径」：从大盘方向起步，在上一步的基础上逐个试加还没用的变量和它的全部档位，只接胜率最高的那一位，选出不到 10 条的候选不进链子，一直叠到变量用完；叠不动了就停在那一步并写明原因。链子是贪心的（每步只接上一步的最优），可能错过不包含上一步的更优组合，每档真正的最优看分档最高，两者对照着看。点任意一行，这个组合就填回第二步的手动档，你能接着看它选出来的票。有效定义写死：有效情况以你在表里的标注为准（是＝有效，否＝无效），系统不重新计算、不覆盖、不质疑——你说有效就有效。</p>
+            <details><summary style="cursor:pointer">说明（点开看）</summary><p class="hint">几位密码一个榜，天天赢、赢得久的排前面。</p></details>
           </div>
         </div>
         <div class="card">
@@ -1146,7 +1161,7 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
         <div class="step-head">
           <div>
             <h2 id="s4m">条件匹配度：手动偏好档</h2>
-            <p class="hint">手动模式：偏好档全由你自己点亮，系统只按你的设定数每条样本符合几个；跟自动组合榜单是两套东西、各干各的，榜单藏起来也不影响这里。</p>
+            <details><summary style="cursor:pointer">说明（点开看）</summary><p class="hint">你点亮哪几档，就数每只票对上几档。</p></details>
           </div>
         </div>
         <div class="card">
@@ -1159,7 +1174,7 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
           <span class="step-no">五</span>
           <div>
             <h2 id="s5">涨跌停：密码变暗</h2>
-            <p class="hint">额外功能，只变暗、不算胜率。认「详细」页里的「是否涨停」「是否跌停」两列：列里只要有字符（是、曾、停牌都算）就算涨停 / 跌停，空着不算。按「涨停」：第二步里不含涨停票的密码暗掉，只留含涨停票的密码，档后面的数量只数涨停票；按「跌停」：大档（粗分档）和细档分开处理——大档只减数量，格子里的跌停票有几只、数量就减几只，格子不整格暗（减到 0 才按空格暗）；细档只要格子里有一只跌停票，整格暗掉，不管还剩多少只，数量显示扣掉跌停票后剩下的只数。举例：一只跌停票委比为 5，它所在的大档数量减 1，它所在的细档整格暗掉。变暗按第二步那套匹配算（缺哪一位，那一位选具体档时不计入，其余位照常）。再按一次同一个按钮取消；两个按钮同时只生效一个。</p>
+            <details><summary style="cursor:pointer">说明（点开看）</summary><p class="hint">按涨停只留有涨停票的密码；按跌停把跌停票扣掉。再按一次取消。</p></details>
           </div>
         </div>
         <div class="card">
@@ -1171,8 +1186,21 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
         </div>
       </section>
 
+      <section aria-labelledby="s6">
+        <div class="step-head">
+          <span class="step-no">六</span>
+          <div>
+            <h2 id="s6">全组合稳定性排名</h2>
+          </div>
+        </div>
+        <div class="card">
+          <p class="limit-info" id="stabInfo" role="status"></p>
+          <div id="stabList"></div>
+        </div>
+      </section>
+
       <footer>
-        灯的规矩（实验室自设的固定门槛，不是统计保证）：红 = 选出样本不到 30 条，样本不够；黄 = 30–99 条，能看方向；绿 = 100 条以上，样本量达到当前观察门槛。区间只对 A、B 组：C 组是平盘，没有区间，选了 C 组时区间这一位自动停用，C 组不算占用区间这一位。缺字段的行不整行丢：缺哪一位，那一位选具体档时它不计入，其余位照常参加；以后把那一位补上，重新传表就接上了，不用重来。涨跌停只认「是否涨停」「是否跌停」两列，列里有字符就算，只变暗密码、不算胜率。表格一律按第一步的标准格式更新，后续文件只要格式不变，传上来应用就同步到最新数据。
+        灯的颜色：红 = 选出的票不到 30 只，太少；黄 = 30–99 只，能看个方向；绿 = 100 只以上，够看了。区间只对 A、B 组：C 组是平盘，没有区间，选了 C 组时区间这一位自动停用，C 组不算占用区间这一位。缺字段的行不整行丢：缺哪一位，那一位选具体档时它不计入，其余位照常参加；以后把那一位补上，重新传表就接上了，不用重来。涨跌停只认「是否涨停」「是否跌停」两列，列里有字符就算，只变暗密码、不算胜率。表格一律按第一步的标准格式更新，后续文件只要格式不变，传上来应用就同步到最新数据。
       </footer>
     </div>
   </main>
@@ -1190,7 +1218,7 @@ function nowISO(){ return new Date().toISOString(); }
 function fmtTime(iso){ if(!iso) return "暂无"; var d=new Date(iso); return isNaN(d.getTime())?"暂无":d.toLocaleString("zh-CN",{hour12:false}); }
 function uid(){ return Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4); }
 
-var APP_VERSION = "0.1.11";
+var APP_VERSION = "0.1.12";
 var VERSION_URL = "https://raw.githubusercontent.com/1binbinbin999-cloud/dache-app/main/version.json";
 var LS_REC = "dache.readings", LS_DEL = "dache.deleted", LS_SYNC = "dache.sync";
 var VAULT_KEY = "dache.vault", TOKEN_KEY = "dache.token";
@@ -1332,6 +1360,8 @@ $("storage-retry").addEventListener("click", function(){ bootGate(); });
 function enterApp(){
   $("lock-screen").classList.add("hidden");
   $("shell").classList.remove("hidden");
+  setTopbarH();
+  if (window.requestAnimationFrame) requestAnimationFrame(setTopbarH);
   showView("home");
   checkUpdate(true);
   renderSyncMini();
@@ -1697,7 +1727,8 @@ $("ver-top").textContent = APP_VERSION;
 /* 跟随条钉在顶栏下方：量顶栏实际高度写进 CSS 变量，窗口尺寸变化时重测 */
 function setTopbarH(){
   var tb = document.querySelector(".topbar");
-  if (tb) document.documentElement.style.setProperty("--topbar-h", tb.offsetHeight + "px");
+  var h = tb ? tb.offsetHeight : 0;
+  if (h > 0) document.documentElement.style.setProperty("--topbar-h", h + "px");
 }
 setTopbarH();
 window.addEventListener("resize", setTopbarH);
@@ -2575,7 +2606,11 @@ function renderLibrary(){
       }
 
 
-      // ---------- 九位密码的定义 ----------
+      // ---------- 九位密码的定义（配置表） ----------
+      // 加第十位密码：在 VARS 里加一条配置即可——key（行对象字段名）、name、cols（表头列名，含别名）、
+      // opts 细档、bigOpts 大档（不写 bigOpts 就用 opts 的具体档当大档）、match（数字位用 bandMatch(key)）。
+      // parseSheet 会按 cols 自动认列、把数字读进 row[key]；文件里没这一列时该位自动跳过，不报错。
+      // 全组合枚举、稳定性排名、定住都只读这张配置表，不写死位数。
       function band(id, label, lo, hi) { return { v: id, t: label, lo: lo, hi: hi }; }
       function bandMatch(field) {
         return function (r, o) {
@@ -2624,17 +2659,17 @@ function renderLibrary(){
             band("w4", "40 以上", 40, Infinity)],
           bigOpts: [band("WB1", "负数（< 0）", -Infinity, 0), band("WB2", "0–40", 0, 40), band("WB3", "40 以上", 40, Infinity)],
           match: bandMatch("wb") },
-        { key: "nwb", no: "第七位", name: "内外盘", note: "外盘 ÷ 内盘；1 以上是买的主动，< 1 是卖的主动；当天才有，收盘定格",
+        { key: "nwb", cols: ["内外盘", "内外比"], no: "第七位", name: "内外盘", note: "外盘 ÷ 内盘；1 以上是买的主动，< 1 是卖的主动；当天才有，收盘定格",
           opts: [{ v: "all", t: "全部" },
             band("n1", "< 1", -Infinity, 1), band("n2", "1 以上", 1, Infinity)],
           match: bandMatch("nwb") },
-        { key: "pb", no: "第八位", name: "市净值率", note: "股价 ÷ 每股净资产；< 1 是破净；负数按缺失处理",
+        { key: "pb", cols: ["市净值率", "市净率"], no: "第八位", name: "市净值率", note: "股价 ÷ 每股净资产；< 1 是破净；负数按缺失处理",
           opts: [{ v: "all", t: "全部" },
             band("p1", "< 1", -Infinity, 1), band("p2", "1–1.5", 1, 1.5), band("p3", "1.5–2", 1.5, 2),
             band("p4", "2–3", 2, 3), band("p5", "3 以上", 3, Infinity)],
           bigOpts: [band("PBB1", "< 1", -Infinity, 1), band("PBB2", "1–3", 1, 3), band("PBB3", "3 以上", 3, Infinity)],
           match: bandMatch("pb") },
-        { key: "op", no: "第九位", name: "明天开盘涨跌", note: "T+1 开盘涨幅，单位 %；五档互不重叠，一只票只落一档，0 就是平开",
+        { key: "op", cols: ["开盘涨幅", "开盘"], no: "第九位", name: "明天开盘涨跌", rank: false, note: "T+1 开盘涨幅，单位 %；五档互不重叠，一只票只落一档，0 就是平开；第二天的数据，只作对照、不进自动榜",
           opts: [{ v: "all", t: "全部" },
             band("o3", "跌超 1%", -Infinity, -1), band("o4", "小跌 −1~0%（不含 0）", -1, 0),
             band("oFlat", "平开 =0%", 0, 0), band("o5", "小涨 0~1%（不含 0）", 0, 1), band("o6", "涨超 1%", 1, Infinity)],
@@ -2670,6 +2705,9 @@ function renderLibrary(){
         autoExclude: {},
         limitMode: null,
         pins: [],
+        batches: [],
+        currentHash: null,
+        presentKeys: null,
         pwdFlat: "",
         limitCols: { up: false, dn: false },
         dataMeta: { skippedNoValid: 0, invalidNumCells: 0, invalidIntervalCells: 0, invalidMktCells: 0, invalidValidCells: 0 },
@@ -2691,6 +2729,26 @@ function renderLibrary(){
       }
       VARS.forEach(function (v) { state.sel[v.key] = "all"; });
 
+      // ---------- 持久化：定住组合 + 更新批次存 localStorage，关掉重开还在 ----------
+      var LS_PINS = "dache.lab.pins.v1", LS_BATCHES = "dache.lab.batches.v5", LS_LAST_INGEST = "dache.lab.lastIngest.v1"; // v5：自动榜去掉开盘位，旧批次作废、重新传表重建
+      function lsLoad(k, dflt) {
+        try { var v = localStorage.getItem(k); var o = v ? JSON.parse(v) : null; return (o && typeof o === "object") ? o : dflt; }
+        catch (e) { return dflt; }
+      }
+      function lsSave(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+      state.pins = lsLoad(LS_PINS, []);
+      if (!Array.isArray(state.pins)) state.pins = [];
+      state.batches = lsLoad(LS_BATCHES, []);
+      if (!Array.isArray(state.batches)) state.batches = [];
+      function savePins() { return lsSave(LS_PINS, state.pins); }
+      function saveBatches() { return lsSave(LS_BATCHES, state.batches); }
+      state.lastIngestHashes = lsLoad(LS_LAST_INGEST, []);
+      if (!Array.isArray(state.lastIngestHashes)) state.lastIngestHashes = [];
+      function saveLastIngest() { return lsSave(LS_LAST_INGEST, state.lastIngestHashes); }
+      function warnStorageFail(what) {
+        showSync("<b>没存下。</b>" + esc(what) + "本机存储可能满了，这次改动没有保存，关掉重开会恢复成改动前的样子。");
+      }
+
       // ---------- 匹配计算 ----------
       function matchesExcept(r, exceptKey) {
         for (var i = 0; i < VARS.length; i++) {
@@ -2704,9 +2762,9 @@ function renderLibrary(){
         return state.data.filter(function (r) { return matchesExcept(r, null); });
       }
       function lampOf(n) {
-        if (n >= 100) return { cls: "g", word: "样本量达到当前观察门槛" };
+        if (n >= 100) return { cls: "g", word: "够看了" };
         if (n >= 30) return { cls: "y", word: "能看方向" };
-        return { cls: "r", word: "样本不够" };
+        return { cls: "r", word: "太少了" };
       }
       function optByVal(vd, v) {
         for (var i = 0; i < vd.opts.length; i++) if (vd.opts[i].v === v) return vd.opts[i];
@@ -2772,10 +2830,13 @@ function renderLibrary(){
         if (dm.invalidMktCells) extraParts.push("T日大盘写法异常 <b>" + dm.invalidMktCells + "</b> 格（只认「涨」/「跌」等严格写法，已按缺失处理）");
         if (anomHs) extraParts.push("换手率为负数 <b>" + anomHs + "</b> 条属于异常数据（不是缺失，不进任何具体换手档）");
         if (anomLb) extraParts.push("量比为负数 <b>" + anomLb + "</b> 条属于异常数据（不是缺失，不进任何具体量比档）");
-        $("dataInfo").innerHTML = "当前数据：<span class=\"src\">" + esc(state.source) + "</span>，共 <b>" + d.length +
-          "</b> 条样本，整体胜率 <b>" + (d.length ? (win / d.length * 100).toFixed(1) : "0") + "%</b>（有效 " + win + " 条）。" +
-          (missParts.length ? "其中" + missParts.join("、") + "——缺哪一位，那一位就选不了它，其余位照常算，不整行丢。" : "") +
-          (extraParts.length ? " 另：" + extraParts.join("；") + "。" : "");
+        var rateTxt = (d.length ? (win / d.length * 100).toFixed(1) : "0") + "%";
+        var dayTxt = state.batches && state.batches.length ? "已记 <b>" + state.batches.length + "</b> 天 · " : "";
+        $("dataInfo").innerHTML = "<details><summary>" + dayTxt + "<b>" + d.length + "</b> 条 · 胜率 <b>" + rateTxt +
+          "</b>（详情点开看）</summary><div class=\"data-detail\">当前数据：<span class=\"src\">" + esc(state.source) +
+          "</span>，共 <b>" + d.length + "</b> 条，有效 " + win + " 条。" +
+          (missParts.length ? "其中" + missParts.join("、") + "——缺哪一位，那一位就选不了它，其余位照常算。" : "") +
+          (extraParts.length ? " 另：" + extraParts.join("；") + "。" : "") + "</div></details>";
       }
 
       // ---------- 涨跌停过滤：涨停模式只数涨停票，跌停模式扣掉跌停票 ----------
@@ -2947,9 +3008,9 @@ function renderLibrary(){
         var comboTxt = sentenceFor(state.sel);
         var html;
         if (n === 0) {
-          html = '<div class="rate-line"><span class="rate-big">—</span><span class="rate-cap">选出 <b>0</b> 条样本</span></div>' +
-            '<p class="combo-line">当前组合：<b>' + esc(comboTxt) + "，有效样本 0 条</b></p>" +
-            '<p class="advice">这个组合在数据里一条样本都没有——密码没对上任何一条记录。把某一位放宽一档再试。</p>';
+          html = '<div class="rate-line"><span class="rate-big">—</span><span class="rate-cap">选出 <b>0</b> 只票</span></div>' +
+            '<p class="combo-line">当前组合：<b>' + esc(comboTxt) + "，有效 0 只</b></p>" +
+            '<p class="advice">这个组合一只票都没对上。把某一位放宽一档再试。</p>';
           $("rateSticky").classList.add("is-zero");
           $("rateSticky").classList.remove("is-empty");
           $("rateSticky").innerHTML = '<span class="rs-main"><span class="rs-primary"><span class="rs-rate">—</span><span class="rs-cap">胜率</span></span>' +
@@ -2957,18 +3018,18 @@ function renderLibrary(){
         } else {
           var rate = win / n * 100;
           var advice;
-          if (n < 30) advice = "选出来的只有 " + n + " 条样本，离 30 条的观察门槛还差 " + (30 - n) + ' 条。<span class="warn">先别下结论</span>——样本太少，胜率抖动很大，攒够了再看。30 / 100 是实验室自设的固定门槛，不是统计保证。';
-          else if (n < 100) advice = '选出来的样本过了 30 条观察门槛，<span class="ok">能看方向，还不能拍板</span>。攒到 100 条以上再看。30 / 100 是实验室自设的固定门槛，不是统计保证。';
-          else advice = '选出来的样本到了 100 条以上，<span class="good">样本量达到当前观察门槛</span>。100 条是实验室自设的固定门槛，不是统计保证，仍要结合 Wilson 区间看。';
+          if (n < 30) advice = "只选出 " + n + " 只，太少了，<span class=\"warn\">先别下结论</span>，攒够了再看。";
+          else if (n < 100) advice = '<span class="ok">能看个方向，还不能拍板</span>，攒到 100 只以上再看。';
+          else advice = '<span class="good">够看了</span>。';
           html = '<div class="rate-line"><span class="rate-big">' + rate.toFixed(1) + '%</span>' +
             '<span class="rate-cap">胜率</span>' +
             '<span class="lamp ' + lamp.cls + '"><span class="dot ' + lamp.cls + '"></span>' + lamp.word + "</span></div>" +
             '<div class="stat-row">' +
-            '<div class="stat-box"><div class="k">选出样本</div><div class="v">' + n + ' 条</div></div>' +
-            '<div class="stat-box eff"><div class="k">有效样本</div><div class="v">' + win + ' 条</div></div>' +
+            '<div class="stat-box"><div class="k">选出</div><div class="v">' + n + ' 只</div></div>' +
+            '<div class="stat-box eff"><div class="k">有效</div><div class="v">' + win + ' 只</div></div>' +
             '<div class="stat-box"><div class="k">无效</div><div class="v">' + (n - win) + ' 条</div></div>' +
             "</div>" +
-            '<p class="combo-line">当前组合：<b>' + esc(comboTxt) + "，有效样本 " + win + " 条</b></p>" +
+            '<p class="combo-line">当前组合：<b>' + esc(comboTxt) + "，有效 " + win + " 只</b></p>" +
             '<p class="advice">' + advice + "</p>";
           var sig = '<span class="rs-signal r' + (lamp.cls === "r" ? " on" : "") + '"></span>' +
             '<span class="rs-signal y' + (lamp.cls === "y" ? " on" : "") + '"></span>' +
@@ -2990,48 +3051,69 @@ function renderLibrary(){
 
       // ---------- 定住：把当前组合暂存快照，跟后面换的组合对比（可多组） ----------
       // 快照在点「定住」那一刻按当前选择算（同一套 matched 口径），之后选别的组合它不动；
-      // 只存当前会话内存，不写文件、不进同步；重新上传表时在 handleFile 里清空，避免拿旧数比新表。
+      // 存 localStorage（LS_PINS），关掉重开保留；传新表自动清空（用户决定：按新数据来）；不进 dache-sync 同步。
       // 多组定住：点「定住当前组合」追加一组，同一组合（按九位密码）不重复加；卡片头只显示组合名与胜率，点开卡片头展开看九项清单（九位各选了哪个档），行末 × 删单组。
+      function pwdItemsFor(selMap) {
+        var isC = selMap.grp === "C";
+        return VARS.map(function (vd, idx) {
+          if (vd.key === "bin" && isC) return { name: vd.name, val: "无（C 组平盘）", all: false, color: PWD_COLORS[idx % PWD_COLORS.length] };
+          var ot = optByVal(vd, selMap[vd.key]).t;
+          return { name: vd.name, val: ot, all: ot === "全部", color: PWD_COLORS[idx % PWD_COLORS.length] };
+        });
+      }
+      function pwdForSel(selMap) {
+        return "当前密码 = " + VARS.map(function (vd) {
+          if (vd.key === "bin" && selMap.grp === "C") return "区间：无（C 组平盘）";
+          return vd.name + "：" + optByVal(vd, selMap[vd.key] || "all").t;
+        }).join(" · ");
+      }
+      function isPinnedSel(selMap) {
+        var pwd = pwdForSel(selMap);
+        return state.pins.some(function (p) { return p.pwd === pwd; });
+      }
+      function pinFromSel(selMap, n, win, toggle) {
+        var selCopy = {};
+        VARS.forEach(function (v) { selCopy[v.key] = selMap[v.key] || "all"; });
+        var pwd = pwdForSel(selCopy);
+        var existIdx = -1;
+        state.pins.forEach(function (p, i) { if (p.pwd === pwd) existIdx = i; });
+        if (existIdx >= 0) {
+          if (!toggle) return false;
+          var removed = state.pins.splice(existIdx, 1)[0];
+          if (!savePins()) { state.pins.splice(existIdx, 0, removed); warnStorageFail("取消定住没存下："); }
+          renderPin(); renderPinList();
+          return "removed";
+        }
+        state.pins.push({ sel: selCopy, sentence: sentenceFor(selCopy), pwd: pwd, n: n, win: win, items: pwdItemsFor(selCopy) });
+        if (!savePins()) { state.pins.pop(); warnStorageFail("定住没存下："); renderPin(); renderPinList(); return false; }
+        renderPin();
+        renderPinList();
+        return true;
+      }
       function pinCurrent() {
         if (!state.data.length) return;
         var rows = matched();
         var win = 0;
         rows.forEach(function (r) { win += r.w; });
-        var selCopy = {};
-        VARS.forEach(function (v) { selCopy[v.key] = state.sel[v.key]; });
-        var pwd = state.pwdFlat;
-        var dup = state.pins.some(function (p) { return p.pwd === pwd; });
-        if (dup) return;
-        var items = pwdItemsNow().map(function (it) {
-          return { name: it.name, val: it.val, all: it.all, color: it.color };
-        });
-        state.pins.push({
-          sel: selCopy,
-          sentence: sentenceFor(state.sel),
-          pwd: pwd,
-          n: rows.length,
-          win: win,
-          items: items
-        });
-        renderPin();
-        renderPinList();
+        pinFromSel(state.sel, rows.length, win);
       }
       function renderPin() {
         var zone = $("pinZone");
         if (!zone) return;
-        if (!state.data.length) { zone.innerHTML = ""; return; }
-        var html = '<div class="pin-row"><button type="button" class="btn pin-btn" id="pinBtn">定住当前组合</button>';
+        if (!state.data.length && !state.pins.length) { zone.innerHTML = ""; return; }
+        var html = '<div class="pin-row">' + (state.data.length ? '<button type="button" class="btn pin-btn" id="pinBtn">定住当前组合</button>' : '');
         if (state.pins.length > 0) {
           html += '<span class="pin-line"><span class="pin-counts">已定住 ' + state.pins.length + ' 组</span></span>';
         }
         html += "</div>";
         zone.innerHTML = html;
-        $("pinBtn").addEventListener("click", pinCurrent);
+        var pb = $("pinBtn");
+        if (pb) pb.addEventListener("click", pinCurrent);
       }
       function renderPinList() {
         var list = $("pinList");
         if (!list) return;
-        if (!state.data.length || state.pins.length === 0) { list.innerHTML = ""; return; }
+        if (state.pins.length === 0) { list.innerHTML = ""; return; }
         list.innerHTML = state.pins.map(function (p, i) {
           var pinName = i < 26 ? "组合" + String.fromCharCode(65 + i) : "组合" + (i + 1);
           var rateTxt = '胜率 ' + (p.n ? (p.win / p.n * 100).toFixed(1) + '%' : '—');
@@ -3052,7 +3134,10 @@ function renderLibrary(){
           btn.addEventListener("click", function (ev) {
             ev.stopPropagation();
             var idx = parseInt(btn.getAttribute("data-pin-del"), 10);
-            if (!isNaN(idx)) state.pins.splice(idx, 1);
+            if (!isNaN(idx) && state.pins[idx]) {
+              var removedPin = state.pins.splice(idx, 1)[0];
+              if (!savePins()) { state.pins.splice(idx, 0, removedPin); warnStorageFail("删掉定住没存下："); }
+            }
             renderPinList();
             renderPin();
           });
@@ -3495,6 +3580,7 @@ function renderLibrary(){
         renderPin();
         renderPinList();
         renderLimit();
+        renderStability();
         if (SHOW_MATCH) renderMatch();
         if (SHOW_AUTO) {
           renderAutoControls();
@@ -3638,6 +3724,22 @@ function renderLibrary(){
         // 涨跌停认列：表头含「涨停」/「跌停」即是那一列，列里有字符就算（在行构建处判空）
         ci.up = findCol(function (h) { return h.indexOf("涨停") >= 0; });
         ci.dn = findCol(function (h) { return h.indexOf("跌停") >= 0; });
+        // 配置化认列：VARS 里未来新增的数字位（不在下面已知名单里）按 cols 别名自动认列，缺列不报错、该位跳过
+        var knownKeys = { mkt: 1, grp: 1, bin: 1, hs: 1, lb: 1, wb: 1, nwb: 1, pb: 1, op: 1 };
+        var ciExtra = {};
+        VARS.forEach(function (vd) {
+          if (knownKeys[vd.key]) return;
+          var names = vd.cols && vd.cols.length ? vd.cols : [vd.name];
+          ciExtra[vd.key] = -1;
+          for (var ni = 0; ni < names.length && ciExtra[vd.key] < 0; ni++) {
+            (function (nm) { ciExtra[vd.key] = findCol(function (h) { return h.indexOf(normHdr(nm)) >= 0; }); })(names[ni]);
+          }
+        });
+        var presentKeys = [];
+        if (ci.mkt >= 0) presentKeys.push("mkt");
+        if (ci.grp >= 0) { presentKeys.push("grp"); presentKeys.push("bin"); }
+        ["hs", "lb", "wb", "nwb", "pb", "op"].forEach(function (k) { if (ci[k] >= 0) presentKeys.push(k); });
+        Object.keys(ciExtra).forEach(function (k) { if (ciExtra[k] >= 0) presentKeys.push(k); });
         var colLabels = { mkt: "T日大盘环境", grp: "组别", hs: "换手率", lb: "量比", wb: "委比", nwb: "内外盘", pb: "市净值率", op: "开盘涨幅", valid: "有效情况", name: "名称" };
         var missingCols = [];
         Object.keys(colLabels).forEach(function (k) { if (k !== "name" && ci[k] < 0) missingCols.push(colLabels[k]); });
@@ -3676,10 +3778,14 @@ function renderLibrary(){
             w: w,
             up: ci.up >= 0 ? !isEmptyCell(row2[ci.up]) : false,
             dn: ci.dn >= 0 ? !isEmptyCell(row2[ci.dn]) : false,
-            name: ci.name >= 0 && row2[ci.name] ? String(row2[ci.name]).trim() : ""
+            name: ci.name >= 0 && row2[ci.name] ? String(row2[ci.name]).trim() : "",
+            _row: r2 + 1
+          });
+          Object.keys(ciExtra).forEach(function (k) {
+            out[out.length - 1][k] = ciExtra[k] >= 0 ? parseNum(row2[ciExtra[k]]) : null;
           });
         }
-        return { rows: out, meta: { headerRow: hi + 1, missingCols: missingCols, totalRows: totalRows, skippedNoValid: skippedNoValid, invalidNumCells: invalidNumCells, invalidIntervalCells: invalidIntervalCells, invalidMktCells: invalidMktCells, hasUpCol: ci.up >= 0, hasDnCol: ci.dn >= 0, headers: hdrRaw } };
+        return { rows: out, meta: { headerRow: hi + 1, missingCols: missingCols, totalRows: totalRows, skippedNoValid: skippedNoValid, invalidNumCells: invalidNumCells, invalidIntervalCells: invalidIntervalCells, invalidMktCells: invalidMktCells, hasUpCol: ci.up >= 0, hasDnCol: ci.dn >= 0, headers: hdrRaw, presentKeys: presentKeys } };
       }
       function showErr(msg) {
         var err = $("dataErr");
@@ -3722,15 +3828,60 @@ function renderLibrary(){
               showErr("没读出数据：没按标准格式找到表头。标准格式就是你原文件那套——「详细」页第一行要有这 10 列：T日大盘环境、名称、组别、换手率、量比、委比、内外盘、市净值率、开盘涨幅、有效情况，表头一个字都不要改。用下面的模板重存一份再传，就不会读失败。");
               return;
             }
+            var finishLoad = function (borderMap) {
             state.data = best;
             state.source = "上传的文件：" + file.name + "（「" + bestSheet + "」页）";
             state.uploaded = true;
             state.dataMeta = { skippedNoValid: bestMeta ? (bestMeta.skippedNoValid || 0) : 0, invalidNumCells: bestMeta ? (bestMeta.invalidNumCells || 0) : 0, invalidIntervalCells: bestMeta ? (bestMeta.invalidIntervalCells || 0) : 0, invalidMktCells: bestMeta ? (bestMeta.invalidMktCells || 0) : 0, invalidValidCells: 0 };
             VARS.forEach(function (v) { state.sel[v.key] = "all"; });
             state.limitMode = null;
+            // 传新表自动清空定住（用户决定：再传表就是按新数据来，旧定住留着没用）
+            var pinsCleared = state.pins.length;
             state.pins = [];
+            var pinsSaveOk = savePins();
+            state.currentHash = hashRows(best);
+            state.presentKeys = bestMeta && bestMeta.presentKeys ? bestMeta.presentKeys : null;
+            // 下划线分段：下边框行是每段最后一行。防脏（Claude 审查）：
+            // 未划线的尾段不记；认不出下划线、或段数可疑（像全表框线那样一段只有几条）
+            // 一律拒绝记榜单并明说，绝不默默当一批存盘。手动筛选数据照常读入。
+            var borderRows = borderMap ? borderMap[bestSheet] : null;
+            state.ingestReject = "";
+            if (borderRows && borderRows.length) {
+              var segMap = {}, tailRows = 0;
+              best.forEach(function (r) {
+                var seg = 0;
+                borderRows.forEach(function (br) { if (br < r._row) seg++; });
+                if (seg >= borderRows.length) { tailRows++; return; } // 最后一条下划线之后 = 未划线尾段，不记
+                if (!segMap[seg]) segMap[seg] = [];
+                segMap[seg].push(r);
+              });
+              var segs = Object.keys(segMap).sort(function (a, b) { return a - b; }).map(function (k) { return segMap[k]; })
+                .filter(function (g) { return g.length; });
+              var segTotal = segs.reduce(function (a, g) { return a + g.length; }, 0);
+              var avgSeg = segs.length ? segTotal / segs.length : 0;
+              if (!segs.length) {
+                state.segments = [];
+                state.ingestReject = "下划线下面没有可记的数据，榜单这次没记。";
+                state.borderNote = state.ingestReject;
+              } else if (avgSeg < 5 || (segs.length >= 10 && avgSeg < 20)) {
+                state.segments = [];
+                state.ingestReject = "认出的段数不对劲（" + segs.length + " 段、平均每段只有 " + avgSeg.toFixed(1) + " 条，像是全表都带框线），榜单这次没记、没存盘。检查下划线是不是只划在每天最后一行，再传。";
+                state.borderNote = state.ingestReject;
+              } else {
+                state.segments = segs;
+                state.borderNote = "认出下划线分段 " + segs.length + " 段（每段 " + segs.map(function (g) { return g.length; }).join("/") + " 条），已自动按段记批次。" +
+                  (tailRows ? "最后一段还没划线（" + tailRows + " 条），没记进榜单，划上线再传就记上了。" : "");
+              }
+            } else {
+              state.segments = [];
+              state.ingestReject = borderMap
+                ? "这份文件没认出下划线分段，榜单这次没记、没存盘（手动筛选照常能用）。每天最后一行划下划线再传，榜单才记。"
+                : "没读到文件内部样式（这个浏览器可能不支持读 xlsx 内部样式，或文件不是 .xlsx），分割线认不出来，榜单这次没记、没存盘（手动筛选照常能用）。";
+              state.borderNote = state.ingestReject;
+            }
             state.limitCols = { up: !!(bestMeta && bestMeta.hasUpCol), dn: !!(bestMeta && bestMeta.hasDnCol) };
             renderAll();
+            state.stabNote = ingestSegments();
             var now = new Date();
             var hh = String(now.getHours()).padStart(2, "0"), mm = String(now.getMinutes()).padStart(2, "0"), ss = String(now.getSeconds()).padStart(2, "0");
             var extra = "";
@@ -3739,7 +3890,13 @@ function renderLibrary(){
             if (bestMeta && bestMeta.invalidNumCells) extra += "有 " + bestMeta.invalidNumCells + " 格数字格式异常（整格不是纯数字），已按缺失处理。";
             if (bestMeta && bestMeta.invalidIntervalCells) extra += "有 " + bestMeta.invalidIntervalCells + " 格区间格式异常（不符合预设格式），已按缺区间处理。";
             if (bestMeta && bestMeta.invalidMktCells) extra += "有 " + bestMeta.invalidMktCells + " 格 T日大盘写法无法严格识别，已按缺失处理。";
-            showSync("<b>已同步更新 ✓</b> 已按标准格式读入「" + esc(bestSheet) + "」页，共 <b>" + best.length + "</b> 条。九位密码每个档后面的数量、实时胜率已全部按新表重算（" + hh + ":" + mm + ":" + ss + "）。以后更新表格，改完重新传这个文件就行，应用每次都同步到最新一份。" + esc(extra));
+            var pinNote = pinsCleared ? "之前定住的 " + pinsCleared + " 组已自动清空。" : "";
+            if (!pinsSaveOk) pinNote += "清空定住没存下（本机存储可能满了），关掉重开旧定住可能还在。";
+            showSync("<details><summary><b>✓ 已更新</b> " + esc(state.stabNote || "") + "（详情点开看）</summary>" +
+              "<div class=\"data-detail\">读入「" + esc(bestSheet) + "」页，共 <b>" + best.length + "</b> 条，已按新表重算（" +
+              hh + ":" + mm + ":" + ss + "）。" + esc(extra) + esc(state.borderNote || "") + esc(pinNote) + "</div></details>");
+            };
+            detectBorderRows(e.target.result).then(finishLoad, function () { finishLoad(null); });
           } catch (ex) {
             showErr("这个文件没解析成功：确认是 .xlsx / .xls / .csv 且按标准格式存的，再试一次。");
           }
@@ -3762,6 +3919,495 @@ function renderLibrary(){
         var note = XLSX.utils.aoa_to_sheet([["标准格式说明（和你原文件 _______3_gu57.xlsx 的「详细」页一致）"], ["1. 工作表名用「详细」，第一行是表头，16 列同名同序，一个字都不要改：T日大盘环境、T+1日大盘环境、名称、组别、昨收、最高、换手率、量比、委比、内外盘、市净值率、T+1日收盘价、开盘涨幅、有效情况、是否涨停、是否跌停"], ["2. 应用实际读 12 列：T日大盘环境、名称、组别、换手率、量比、委比、内外盘、市净值率、开盘涨幅、有效情况、是否涨停、是否跌停；其余列原样留着，不用管"], ["3. 组别写法和原文件一样，连着写、不要空格不要 % 号：A组0-1 / B组6-7 / C组（C 组不写区间）"], ["4. T日大盘环境只写涨或跌（别和 T+1日大盘环境弄混）；有效情况只写是或否"], ["5. 换手率/委比/内外盘/市净值率/开盘涨幅是数字，可为负（市净值率为负按缺失处理）；缺哪个数就空着，不要删列、不要改表头"], ["6. 以后更新表格：在这个格式上往下加行、补字段，另存为 .xlsx 传回实验室，应用自动同步更新全部结果"], ["7. 是否涨停/是否跌停：列里有字符就算（是/曾/停牌都算），没有就空着；第五步涨跌停按这两列认，只变暗密码、不算胜率"]]);
         XLSX.utils.book_append_sheet(wb2, note, "说明");
         XLSX.writeFile(wb2, "看着吧实验室-标准格式模板.xlsx");
+      }
+
+      // ---------- 全组合稳定性排名（第六步） ----------
+      // 批次 = 一天一段：总表里每天用下划线（单元格下边框）分割，解析时读 xlsx 内部
+      // styles.xml + sheet xml 认下边框行（SheetJS 社区版不暴露边框样式，只能自己读 zip）。
+      // 传表即自动按段记批次（无更新按钮），同一段内容哈希相同只记一次。
+      // 分榜：以有多少位密码切榜。某天实际有数的密码位集合第一次出现 = 那个榜出生；
+      //   每榜从出生日累计到最新，后加的天数继续进低位榜（三位第 1 天出生就吃满
+      //   第 1–18 天，六位第 10 天出生吃第 10–18 天），高位榜不回吃出生前的天数。
+      //   位数由数据决定、读 VARS 配置，加第十位自动多一个榜，不写死 3/6/8。
+      //   开盘是第二天的数据（rank:false），不算密码、不进自动榜，只在手动选里对照看；
+      //   所以只有开盘新增的那段日子不出生新榜（原四位榜取消、七位变六位、九位变八位）。
+      // 榜内只切细档（opts），不切大档（bigOpts）；区间细档 0–1…8–9 共 9 档
+      //   （9% 以上不在抽样范围、不进排名枚举），三位榜 = 大盘2×(A/B×9+C) = 38 个组合。
+      // 逐日累计从出生日算起：第 d 天的榜用出生日到 d 的天数算。
+      // 打分（旧的累计曲线斜率+单调分已废弃——天天稳赢的累计曲线是平的反而吃亏）：
+      //   每天独立看：超额_d = 组合当天胜率 - 当天全体平均胜率；
+      //   平均超额 = 触发日超额的平均，样本少向同榜平均收缩：adj = (N*平均超额 + 15*同榜平均)/(N+15)；
+      //   赢天数占比 = 超额>0 的天数/触发天数；成熟度 = 触发天数/(触发天数+5)，活得越久分越高；
+      //   权重用户已定：次数 6、幅度 4，经常赢优先（偶尔赢很多排在经常小赢后面）；
+      //   幅度分把收缩后超额 adj 映射到 0–1（adj=0 为 0.5 中性，±0.5 封顶/封底），与次数占比同尺度再加权；
+      //   score = (0.6*赢天数占比 + 0.4*幅度分) * 成熟度 * N/(N+30)（最后一项样本打折，防 3 只 100%）。
+      function hashRows(rows) {
+        var s = rows.map(function (r) {
+          var parts = [r.m, r.g, r.b, r.w, r.name];
+          VARS.forEach(function (vd) { if (r[vd.key] !== undefined) parts.push(r[vd.key]); });
+          return parts.join(",");
+        }).join(";");
+        var h1 = 0x811c9dc5, h2 = 5381;
+        for (var i = 0; i < s.length; i++) {
+          h1 ^= s.charCodeAt(i); h1 = Math.imul(h1, 0x01000193);
+          h2 = ((h2 << 5) + h2 + s.charCodeAt(i)) | 0;
+        }
+        return (h1 >>> 0).toString(16) + "-" + (h2 >>> 0).toString(16) + "-" + rows.length;
+      }
+      function fineOpts(vd) {
+        return vd.opts.filter(function (o) { return o.v !== "all" && !(vd.key === "bin" && o.v === "9"); });
+      }
+      function comboKeyOf(selMap) {
+        return VARS.map(function (vd) { return selMap[vd.key] || "all"; }).join("|");
+      }
+      function selMapOfKey(key) {
+        var parts = key.split("|"), sm = {};
+        VARS.forEach(function (vd, i) { sm[vd.key] = parts[i] || "all"; });
+        return sm;
+      }
+      // 这一段实际有数的密码位：列在文件里、且段内至少一行能落档
+      // （整段全缺该位整维跳过；个别行缺仍按位跳过；rank:false 的位如开盘永不进榜）
+      function availVarKeys(rows, presentKeys) {
+        var present = presentKeys && presentKeys.length ? presentKeys : VARS.map(function (v) { return v.key; });
+        return VARS.filter(function (vd) {
+          if (vd.rank === false) return false;
+          if (present.indexOf(vd.key) < 0) return false;
+          if (vd.key === "bin") return rows.some(function (r) { return r.g && r.g !== "C"; });
+          return rows.some(function (r) { return fineOpts(vd).some(function (o) { return vd.match(r, o); }); });
+        }).map(function (vd) { return vd.key; });
+      }
+      // 一个榜（给定密码位集合）在一段数据里的全组合计数：每行按各位细档落入唯一组合；
+      // 缺任一位的行不进这个榜（C 组区间记 all，不算缺）
+      function tallyBoard(rows, varKeys) {
+        var vars = VARS.filter(function (vd) { return varKeys.indexOf(vd.key) >= 0; });
+        var combos = {}, used = 0, skipped = 0;
+        rows.forEach(function (r) {
+          var sel = {}, ok = true;
+          for (var i = 0; i < vars.length; i++) {
+            var vd = vars[i];
+            if (vd.key === "bin" && r.g === "C") { sel[vd.key] = "all"; continue; }
+            var hit = null, opts = fineOpts(vd);
+            for (var j = 0; j < opts.length; j++) if (vd.match(r, opts[j])) { hit = opts[j]; break; }
+            if (!hit) { ok = false; break; }
+            sel[vd.key] = hit.v;
+          }
+          if (!ok) { skipped++; return; }
+          var key = comboKeyOf(sel);
+          if (!combos[key]) combos[key] = [0, 0];
+          combos[key][0]++; combos[key][1] += r.w; used++;
+        });
+        var total = 1;
+        vars.forEach(function (vd) { total *= fineOpts(vd).length; });
+        // C 组没有区间：组别×区间不是 3×9=27 种，而是 A/B×9 档 + C×无区间 = 19 种，
+        // 不把 C 组×区间档这种不可能组合算进组合总数（三位榜 38 个）
+        var grpVd = vars.filter(function (vd) { return vd.key === "grp"; })[0];
+        var binVd = vars.filter(function (vd) { return vd.key === "bin"; })[0];
+        if (grpVd && binVd) {
+          var gN = fineOpts(grpVd).length, bN = fineOpts(binVd).length;
+          total = total / (gN * bN) * ((gN - 1) * bN + 1);
+        }
+        return { varKeys: varKeys.slice(), combos: combos, used: used, skipped: skipped, comboTotal: total };
+      }
+      function boardIdOf(varKeys) { return varKeys.join("+"); }
+      function boardsList() {
+        var seen = {}, out = [];
+        state.batches.forEach(function (b) {
+          Object.keys(b.boards || {}).forEach(function (id) {
+            if (!seen[id]) { seen[id] = 1; out.push({ id: id, varKeys: b.boards[id].varKeys }); }
+          });
+        });
+        out.sort(function (a, b) { return a.varKeys.length - b.varKeys.length || (a.id < b.id ? -1 : 1); });
+        return out;
+      }
+      function boardBirthDay(boardId) {
+        for (var d = 0; d < state.batches.length; d++)
+          if ((state.batches[d].boards || {})[boardId]) return d;
+        return -1;
+      }
+      // 该榜的天数（批次下标）：出生日到最新、且当天有齐这个榜全部密码位的天
+      function boardDays(boardId) {
+        var out = [];
+        state.batches.forEach(function (b, i) { if ((b.boards || {})[boardId]) out.push(i); });
+        return out;
+      }
+      // 传表自动记批：按段切、哈希防重复；返回一句话说明（给同步提示用）
+      function undoLastIngest() {
+        if (!state.lastIngestHashes.length) return;
+        var before = state.batches.slice();
+        var hashes = state.lastIngestHashes.slice();
+        state.batches = state.batches.filter(function (b) { return hashes.indexOf(b.hash) < 0; });
+        var removed = before.length - state.batches.length;
+        if (!saveBatches()) {
+          state.batches = before;
+          warnStorageFail("撤销上次传表没存下：");
+          return;
+        }
+        state.lastIngestHashes = [];
+        saveLastIngest();
+        state.stabDay = state.batches.length - 1;
+        state.stabNote = removed ? "已撤销上次传表，删掉新记的 " + removed + " 天，共 " + state.batches.length + " 天" : "上次传表没有新记的天，没什么可撤销";
+        renderStability();
+        renderDataInfo();
+        showSync("<b>✓ " + esc(state.stabNote) + "</b>");
+      }
+      function ingestSegments() {
+        if (!state.data.length) return "";
+        var segs = state.segments || [];
+        if (!segs.length) {
+          state.stabNote = "榜单没记";
+          renderStability();
+          renderDataInfo();
+          return state.stabNote;
+        }
+        var segAvail = segs.map(function (segRows) { return availVarKeys(segRows, state.presentKeys); });
+        // 候选榜 = 以前记过的榜 + 这份文件里出现的位数集合；每段为所有
+        // 「密码位被当天有数位包含」的榜计数，低位榜因此吃满出生后的每一天
+        var cand = {};
+        boardsList().forEach(function (bd) { cand[bd.id] = bd.varKeys; });
+        segAvail.forEach(function (av) { if (av.length) cand[boardIdOf(av)] = av; });
+        var added = 0, dup = 0, addedHashes = [], batchesBefore = state.batches.length;
+        segs.forEach(function (segRows, si) {
+          if (!segRows.length) return;
+          var hash = hashRows(segRows);
+          if (state.batches.some(function (b) { return b.hash === hash; })) { dup++; return; }
+          var avail = segAvail[si], boards = {};
+          Object.keys(cand).forEach(function (id) {
+            var keys = cand[id];
+            if (keys.every(function (k) { return avail.indexOf(k) >= 0; }))
+              boards[id] = tallyBoard(segRows, keys);
+          });
+          var baseWin = 0;
+          segRows.forEach(function (r) { baseWin += r.w; });
+          state.batches.push({
+            hash: hash, ts: new Date().toISOString(), source: state.source,
+            seg: si + 1, rows: segRows.length, varKeys: avail,
+            base: [segRows.length, baseWin], boards: boards
+          });
+          added++;
+          addedHashes.push(hash);
+        });
+        if (added && !saveBatches()) {
+          // 存不下就整批退回，不许假报成功
+          state.batches.length = batchesBefore;
+          state.stabDay = state.batches.length - 1;
+          state.stabNote = "没存下：本机存储可能满了，这次新记的 " + added + " 天没记上，共 " + state.batches.length + " 天";
+          renderStability();
+          renderDataInfo();
+          return state.stabNote;
+        }
+        state.lastIngestHashes = addedHashes;
+        saveLastIngest();
+        state.stabDay = state.batches.length - 1;
+        state.stabNote = added ? "新记 " + added + " 天，共 " + state.batches.length + " 天" + (dup ? "（" + dup + " 天没重复记）" : "")
+          : "没重复记，共 " + state.batches.length + " 天";
+        renderStability();
+        renderDataInfo();
+        return state.stabNote;
+      }
+      // 某榜截至第 dayIdx 天（0 起）的排名：用出生日到那天的批次累计
+      function rankingAt(dayIdx, boardId) {
+        var agg = {};
+        for (var d = 0; d <= dayIdx && d < state.batches.length; d++) {
+          var b = state.batches[d], bd = (b.boards || {})[boardId];
+          if (!bd) continue;
+          var baseRate = b.base && b.base[0] ? b.base[1] / b.base[0] : 0;
+          Object.keys(bd.combos).forEach(function (key) {
+            var c = bd.combos[key];
+            if (!c[0]) return;
+            if (!agg[key]) agg[key] = { key: key, n: 0, win: 0, trig: 0, winDays: 0, excessSum: 0 };
+            var e = agg[key], excess = c[1] / c[0] - baseRate;
+            e.n += c[0]; e.win += c[1]; e.trig++; e.excessSum += excess;
+            if (excess > 0) e.winDays++;
+          });
+        }
+        var list = Object.keys(agg).map(function (key) { return agg[key]; });
+        var totN = 0, totAdj = 0;
+        list.forEach(function (e) {
+          e.rate = e.n ? e.win / e.n : 0;
+          e.avgExcess = e.trig ? e.excessSum / e.trig : 0;
+          totN += e.n; totAdj += e.n * e.avgExcess;
+        });
+        var boardMean = totN ? totAdj / totN : 0;
+        list.forEach(function (e) {
+          e.adj = (e.n * e.avgExcess + 15 * boardMean) / (e.n + 15);
+          e.consistency = e.trig ? e.winDays / e.trig : 0;
+          e.magnitude = Math.max(0, Math.min(1, 0.5 + e.adj));
+          e.maturity = e.trig / (e.trig + 5);
+          e.score = (0.6 * e.consistency + 0.4 * e.magnitude) * e.maturity * (e.n / (e.n + 30));
+        });
+        list.sort(function (a, b) {
+          if (b.score !== a.score) return b.score - a.score;
+          if (b.n !== a.n) return b.n - a.n;
+          return b.adj - a.adj;
+        });
+        list.forEach(function (e, i) { e.rank = i + 1; });
+        return list;
+      }
+      // 名次走势小图：固定高度 30px，天数再多行高不变；点数抽稀到至多 160 个，
+      // 纵轴按名次对数缩放（第 1 名在顶），未上榜/未触发的时段断开不连线
+      function rankSparkSvg(ranks, maxRank) {
+        var n = ranks.length;
+        if (!n) return "";
+        var stride = Math.max(1, Math.ceil(n / 160));
+        var idx = [];
+        for (var i = 0; i < n; i += stride) idx.push(i);
+        if (idx[idx.length - 1] !== n - 1) idx.push(n - 1);
+        var logMax = Math.log(Math.max(2, maxRank));
+        function pt(i) {
+          var x = n === 1 ? 50 : (i / (n - 1) * 100);
+          var y = 3 + Math.log(Math.max(1, ranks[i])) / logMax * 24;
+          return x.toFixed(1) + "," + y.toFixed(1);
+        }
+        var out = [], seg = [];
+        function flush() {
+          if (seg.length > 1) out.push('<polyline points="' + seg.join(" ") + '"/>');
+          else if (seg.length === 1) {
+            var xy = seg[0].split(",");
+            out.push('<circle cx="' + xy[0] + '" cy="' + xy[1] + '" r="1.8"/>');
+          }
+          seg = [];
+        }
+        idx.forEach(function (i) {
+          if (ranks[i]) seg.push(pt(i)); else flush();
+        });
+        flush();
+        return '<svg class="rank-spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">' + out.join("") + "</svg>";
+      }
+      function renderStability() {
+        var info = $("stabInfo"), box = $("stabList");
+        if (!info || !box) return;
+        if (!state.batches.length) {
+          box.innerHTML = '<p class="auto-empty">还没传表。把总表传上来，下划线分开的每一段就是一天，榜单自动排好；以后每天加一段再传，榜单自己更新。</p>' +
+            (state.lastIngestHashes.length ? '<details style="margin-bottom:10px"><summary style="cursor:pointer">榜单数据（点开看）</summary>' +
+              '<button type="button" class="chip" data-undo-ingest="1" style="margin-top:6px">撤销上次传表</button></details>' : "");
+          info.textContent = state.stabNote ? state.stabNote : "还没传表，传上来榜单就出来。";
+          Array.prototype.forEach.call(box.querySelectorAll("[data-undo-ingest]"), function (btn) {
+            btn.addEventListener("click", undoLastIngest);
+          });
+          return;
+        }
+        if (state.stabDay === undefined || state.stabDay === null || state.stabDay >= state.batches.length) state.stabDay = state.batches.length - 1;
+        var day = state.stabDay, boards = boardsList();
+        if (!boards.some(function (bd) { return bd.id === state.stabBoard; }))
+          state.stabBoard = boards[boards.length - 1].id;
+        var board = boards.filter(function (bd) { return bd.id === state.stabBoard; })[0];
+        var eraDays = boardDays(board.id);
+        // 当前天早于该榜出生日（如切到九位榜时还停在第 5 天）→ 落到该榜最后一天
+        if (eraDays.indexOf(day) < 0) { day = eraDays[eraDays.length - 1]; state.stabDay = day; }
+        var eraUpTo = eraDays.filter(function (i) { return i <= day; });
+        var boardOpts = boards.map(function (bd) {
+          var names = bd.varKeys.map(function (k) {
+            var vd = VARS.filter(function (v) { return v.key === k; })[0];
+            return vd ? vd.name : k;
+          }).join("+");
+          return '<button type="button" class="chip" data-stab-board="' + esc(bd.id) + '" aria-pressed="' + (bd.id === board.id) + '">' +
+            bd.varKeys.length + " 位榜（" + esc(names) + "）</button>";
+        }).join("");
+        // 逐日明细不逐条列：按每天实际有数的密码位，把连续相同的天合并成范围，
+        // 如「第2–9天 · 3位（大盘/组别/区间）」，藏折叠；选天按钮也藏折叠，
+        // 点开四行高内部滑动，天数再多也不占满屏幕
+        var shortName = { mkt: "大盘", grp: "组别", bin: "区间", hs: "换手", lb: "量比", wb: "委比", nwb: "内外盘", pb: "市净值率", op: "开盘" };
+        var ranges = [];
+        state.batches.forEach(function (b, i) {
+          var keys = b.varKeys || [];
+          var last = ranges[ranges.length - 1];
+          if (last && last.id === keys.join("+")) last.to = i;
+          else ranges.push({ id: keys.join("+"), keys: keys, from: i, to: i });
+        });
+        var rangeLines = ranges.map(function (r) {
+          var names = r.keys.map(function (k) {
+            if (shortName[k]) return shortName[k];
+            var vd = VARS.filter(function (v) { return v.key === k; })[0];
+            return vd ? vd.name : k;
+          }).join("/");
+          var span = r.from === r.to ? "第" + (r.from + 1) + "天" : "第" + (r.from + 1) + "–" + (r.to + 1) + "天";
+          return '<div class="rank-n" style="margin-top:6px">' + span + " · " + r.keys.length + "位（" + esc(names) + "）</div>";
+        }).join("");
+        var dayBtns = eraDays.map(function (i) {
+          var label = "第" + (i + 1) + "天" + (i === eraDays[eraDays.length - 1] ? "（最新）" : "");
+          return '<button type="button" class="chip" data-stab-day="' + i + '" aria-pressed="' + (i === day) + '">' + label + "</button>";
+        }).join("");
+        var condNames = board.varKeys.map(function (k) {
+          if (shortName[k]) return shortName[k];
+          var vd = VARS.filter(function (v) { return v.key === k; })[0];
+          return vd ? vd.name : k;
+        }).join("、");
+        var explain = '<details style="margin-bottom:10px"><summary style="cursor:pointer">这榜怎么排（点开看）</summary>' +
+          '<p class="hint">这榜只看' + esc(condNames) + '这' + board.varKeys.length + '个条件，找出哪些组合表现更好。排得越靠前，说明它出现的日子里，越经常比当天其他股票表现好，而且出现次数也够；刚出现几次的组合先排后面，等数据多了再重新排。开盘是第二天的数据，不进这榜，只在手动选里对照看。点一行可以把这个组合固定住，再点一次就取消。</p></details>';
+        var undoFold = '<details style="margin-bottom:10px"><summary style="cursor:pointer">榜单数据（点开看）</summary>' +
+          '<div class="rank-n" style="margin-top:6px">已记 ' + state.batches.length + ' 天。传错表时，撤销上次传表会删掉上次新记的那几天，之前的不会动。</div>' +
+          (state.lastIngestHashes.length
+            ? '<button type="button" class="chip" data-undo-ingest="1" style="margin-top:6px">撤销上次传表（删掉上次新记的 ' + state.lastIngestHashes.length + ' 天）</button>'
+            : '<div class="rank-n" style="margin-top:6px">上次传表没有新记的天，没什么可撤销。</div>') +
+          "</details>";
+        var head = '<div class="chip-row" style="margin-bottom:8px">' + boardOpts + "</div>" + explain + undoFold +
+          '<details style="margin-bottom:10px"><summary style="cursor:pointer">哪天到哪天是几位密码（点开看）</summary>' +
+          rangeLines + "</details>" +
+          '<details style="margin-bottom:10px"><summary style="cursor:pointer">算到哪一天：第' + (day + 1) + '天（点开选）</summary>' +
+          '<div class="stab-day-scroll"><div class="stab-day-row">' + dayBtns + "</div></div></details>";
+        info.innerHTML = "<b>" + board.varKeys.length + " 位榜</b> · 第 " + (eraDays[0] + 1) + "–" +
+          (eraDays[eraDays.length - 1] + 1) + " 天（共 " + eraDays.length + " 天）· 看到第 " + (day + 1) + " 天" +
+          (state.stabNote ? " " + esc(state.stabNote) : "");
+        {
+          var rankings = eraUpTo.map(function (d) { return rankingAt(d, board.id); });
+          var rankByDay = rankings.map(function (list) {
+            var m = {}; list.forEach(function (e) { m[e.key] = e.rank; }); return m;
+          });
+          var cur = rankings[rankings.length - 1].slice(0, 30);
+          box.innerHTML = head + '<div class="rank-list">' + cur.map(function (e) {
+            // 紧凑轨迹：固定高度走势图 + 最近 7 天名次 + 最好名次，天数再多行高不变；
+            // 逐日明细收进折叠区（限高滚动），点开才看
+            var ranks = rankByDay.map(function (m) { return m[e.key] || null; });
+            var best = null, bestDay = -1;
+            ranks.forEach(function (r, i) { if (r && (best === null || r < best)) { best = r; bestDay = eraUpTo[i]; } });
+            var recent = ranks.slice(-7).map(function (r) { return r ? "#" + r : "—"; }).join(" → ");
+            var perDay = eraUpTo.map(function (di, i) {
+              var bd = (state.batches[di].boards || {})[board.id];
+              var c = bd && bd.combos[e.key];
+              return "第" + (di + 1) + "天 " + (ranks[i] ? "第" + ranks[i] + "名" : "没进榜") + " · " +
+                (c && c[0] ? c[0] + "只里" + c[1] + "只有效" : "这天没出现");
+            });
+            return '<div class="rank-row">' +
+              '<span class="rank-top"><span class="rank-no">第 ' + e.rank + ' 名</span>' +
+              '<span class="rank-rate">' + (e.rate * 100).toFixed(1) + '%</span>' +
+              '<span class="rank-n">胜率 ' + (e.rate * 100).toFixed(1) + "% · " +
+              (e.win === e.n ? e.n + " 只全有效" : e.n + " 只里 " + e.win + " 只有效") +
+              " · 出现 " + e.trig + " 天，赢 " + e.winDays + " 天</span></span>" +
+              '<span class="rank-combo" style="display:block">' + esc(sentenceFor(selMapOfKey(e.key))) + "</span>" +
+              rankSparkSvg(ranks, rankings[rankings.length - 1].length) +
+              '<details class="rank-detail"><summary>每天怎么样（点开看）</summary>' +
+              '<div class="rank-detail-body rank-n">' + perDay.join("<br>") + "</div></details>" +
+              '<button type="button" class="chip" data-stab-key="' + esc(e.key) + '" aria-pressed="' + isPinnedSel(selMapOfKey(e.key)) + '" style="margin-top:6px">' +
+              (isPinnedSel(selMapOfKey(e.key)) ? "已定住，再点取消" : "点这里定住") + "</button></div>";
+          }).join("") + "</div>";
+          Array.prototype.forEach.call(box.querySelectorAll("[data-stab-key]"), function (btn) {
+            btn.addEventListener("click", function () {
+              var key = btn.getAttribute("data-stab-key"), found = null;
+              rankings[rankings.length - 1].forEach(function (e) { if (e.key === key) found = e; });
+              if (found) { pinFromSel(selMapOfKey(key), found.n, found.win, true); renderStability(); }
+            });
+          });
+        }
+        Array.prototype.forEach.call(box.querySelectorAll("[data-stab-board]"), function (btn) {
+          btn.addEventListener("click", function () {
+            state.stabBoard = btn.getAttribute("data-stab-board");
+            renderStability();
+          });
+        });
+        Array.prototype.forEach.call(box.querySelectorAll("[data-stab-day]"), function (btn) {
+          btn.addEventListener("click", function () {
+            state.stabDay = parseInt(btn.getAttribute("data-stab-day"), 10);
+            renderStability();
+          });
+        });
+        Array.prototype.forEach.call(box.querySelectorAll("[data-undo-ingest]"), function (btn) {
+          btn.addEventListener("click", undoLastIngest);
+        });
+      }
+      // ---- xlsx 下边框分段：自己读 zip 里的 styles.xml + sheet xml ----
+      function inflateRaw(bytes) {
+        // 旧 WebView：DecompressionStream 可能不存在、或不支持 deflate-raw 而同步抛错；
+        // 一律转成 rejected promise，让 detectBorderRows 走 null 降级（手动数据照常读入、榜单跳过），不整份失败
+        try {
+          if (typeof DecompressionStream === "undefined") return Promise.reject(new Error("no DecompressionStream"));
+          var ds = new DecompressionStream("deflate-raw");
+          var stream = new Blob([bytes]).stream();
+          if (!stream || !stream.pipeThrough) return Promise.reject(new Error("no pipeThrough"));
+          return new Response(stream.pipeThrough(ds)).arrayBuffer();
+        } catch (e) {
+          return Promise.reject(e);
+        }
+      }
+      function readZipEntry(buf, wantName) {
+        var dv = new DataView(buf), u8 = new Uint8Array(buf);
+        var eocd = -1;
+        for (var i = buf.byteLength - 22; i >= 0 && i >= buf.byteLength - 66000; i--) {
+          if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+        }
+        if (eocd < 0) return Promise.resolve(null);
+        var count = dv.getUint16(eocd + 10, true), off = dv.getUint32(eocd + 16, true);
+        for (var n = 0; n < count; n++) {
+          if (dv.getUint32(off, true) !== 0x02014b50) break;
+          var method = dv.getUint16(off + 10, true);
+          var compSize = dv.getUint32(off + 20, true);
+          var nameLen = dv.getUint16(off + 28, true);
+          var extraLen = dv.getUint16(off + 30, true);
+          var commentLen = dv.getUint16(off + 32, true);
+          var localOff = dv.getUint32(off + 42, true);
+          var name = new TextDecoder().decode(u8.subarray(off + 46, off + 46 + nameLen));
+          if (name === wantName) {
+            var lNameLen = dv.getUint16(localOff + 26, true);
+            var lExtraLen = dv.getUint16(localOff + 28, true);
+            var dataStart = localOff + 30 + lNameLen + lExtraLen;
+            var comp = u8.subarray(dataStart, dataStart + compSize);
+            if (method === 0) return Promise.resolve(comp.buffer.slice(comp.byteOffset, comp.byteOffset + comp.byteLength));
+            if (method === 8) return inflateRaw(comp);
+            return Promise.resolve(null);
+          }
+          off += 46 + nameLen + extraLen + commentLen;
+        }
+        return Promise.resolve(null);
+      }
+      function xmlText(buf) { return buf ? new TextDecoder("utf-8").decode(buf) : null; }
+      // 返回 {sheetName: [下边框行号...]}；读不到返回 null（调用方必须明说，不许默默当一批）
+      function detectBorderRows(arrayBuf) {
+        try {
+        return Promise.all([
+          readZipEntry(arrayBuf, "xl/styles.xml"),
+          readZipEntry(arrayBuf, "xl/workbook.xml"),
+          readZipEntry(arrayBuf, "xl/_rels/workbook.xml.rels")
+        ]).then(function (parts) {
+          var stylesXml = xmlText(parts[0]), wbXml = xmlText(parts[1]), relsXml = xmlText(parts[2]);
+          if (!stylesXml || !wbXml || !relsXml) return null;
+          var doc = new DOMParser();
+          var st = doc.parseFromString(stylesXml, "text/xml");
+          var borders = st.getElementsByTagName("border");
+          var borderBottom = [];
+          for (var i = 0; i < borders.length; i++) {
+            var bot = borders[i].getElementsByTagName("bottom")[0];
+            borderBottom.push(bot && bot.getAttribute("style") ? bot.getAttribute("style") : null);
+          }
+          var xfs = st.getElementsByTagName("cellXfs")[0];
+          var xfList = xfs ? xfs.getElementsByTagName("xf") : [];
+          var xfBorder = [];
+          for (var j = 0; j < xfList.length; j++) xfBorder.push(parseInt(xfList[j].getAttribute("borderId") || "0", 10));
+          var relDoc = doc.parseFromString(relsXml, "text/xml");
+          var relMap = {};
+          var rels = relDoc.getElementsByTagName("Relationship");
+          for (var k = 0; k < rels.length; k++) relMap[rels[k].getAttribute("Id")] = rels[k].getAttribute("Target");
+          var wbDoc = doc.parseFromString(wbXml, "text/xml");
+          var sheets = wbDoc.getElementsByTagName("sheet");
+          var jobs = [];
+          for (var s2 = 0; s2 < sheets.length; s2++) {
+            (function (sh) {
+              var name = sh.getAttribute("name");
+              var rid = sh.getAttribute("r:id") || sh.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id");
+              var target = relMap[rid] || "";
+              var path = target.charAt(0) === "/" ? target.slice(1) : "xl/" + target.replace(/^\.\//, "");
+              jobs.push(readZipEntry(arrayBuf, path).then(function (sheetBuf) {
+                var sheetXml = xmlText(sheetBuf);
+                if (!sheetXml) return [name, null];
+                var sd = doc.parseFromString(sheetXml, "text/xml");
+                var rows = sd.getElementsByTagName("row"), out = [];
+                for (var r = 0; r < rows.length; r++) {
+                  var cells = rows[r].getElementsByTagName("c"), has = false;
+                  for (var c = 0; c < cells.length; c++) {
+                    var si = cells[c].getAttribute("s");
+                    if (si !== null && borderBottom[xfBorder[parseInt(si, 10)]]) { has = true; break; }
+                  }
+                  if (has) out.push(parseInt(rows[r].getAttribute("r"), 10));
+                }
+                return [name, out];
+              }));
+            })(sheets[s2]);
+          }
+          return Promise.all(jobs).then(function (pairs) {
+            var map = {};
+            pairs.forEach(function (pr) { map[pr[0]] = pr[1]; });
+            return map;
+          });
+        }).catch(function () { return null; });
+        } catch (e) { return Promise.resolve(null); }
       }
 
       // ---------- 事件 ----------
