@@ -181,17 +181,18 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
 /* ---------- 看着吧实验室（作用域限定在本视图内，不影响解卦） ---------- */
 #view-lab {
       & {
-        --bg: #0a0f1e;
-        --bg2: #0d1526;
-        --card: #131b31;
-        --card2: #182238;
-        --line: #263252;
-        --ink: #f2ecd9;
-        --ink2: #c9c2ab;
-        --dim: #8f97ad;
-        --gold: #d9b45c;
-        --gold-ink: #231a05;
-        --red: #e0654f;
+        --bg: #171918;
+        --bg2: #1C201E;
+        --card: #202321;
+        --card2: #272B28;
+        --line: #3A403A;
+        --ink: #F1E8D5;
+        --ink2: #D8D4C7;
+        --dim: #A6A79C;
+        --gold: #C4A568;
+        --gold-ink: #2A2110;
+        --sel: #806A3E;
+        --red: #FF8A70;
         --yellow: #e3b93e;
         --green: #5cb877;
         --radius: 10px;
@@ -252,7 +253,7 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
         transition: border-color .15s, background .15s;
       }
       .dropzone:hover, .dropzone:focus-visible { border-color: var(--gold); outline: none; }
-      .dropzone.drag { border-color: var(--gold); background: rgba(217, 180, 92, .08); }
+      .dropzone.drag { border-color: var(--gold); background: rgba(128, 106, 62, .18); }
       .dropzone .dz-title { font-size: 16.5px; font-weight: 700; color: var(--ink); }
       .dropzone .dz-sub { font-size: 13.5px; color: var(--dim); margin-top: 4px; }
       .data-info { margin-top: 8px; font-size: 13px; color: var(--ink2); }
@@ -285,8 +286,8 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
 
       /* 九位密码：方案 A 九宫分区——每位是独立操作区，靠固定身份色区分（编号、左侧身份线、选中态），不铺大面积背景色 */
       .var-block {
-        background: #10182A;
-        border-left: 3px solid #34415D;
+        background: #1C201E;
+        border-left: 3px solid #3A403A;
         border-radius: 10px;
         padding: 10px 10px 12px;
         margin-bottom: 10px;
@@ -305,8 +306,8 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
         text-align: center;
         white-space: nowrap;
         color: var(--gold);
-        background: rgba(217, 180, 92, .18);
-        border: 1px solid rgba(217, 180, 92, .45);
+        background: rgba(196, 165, 104, .18);
+        border: 1px solid rgba(196, 165, 104, .45);
         border-radius: 8px;
         padding: 0 8px;
         flex: none;
@@ -335,8 +336,8 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
          重新上传新表时按新数据重新分配。格子高度固定、选中只变色不加粗 */
       .chip {
         border: 1px solid var(--line);
-        background: #182238;
-        color: #C9C2AB;
+        background: #292E2A;
+        color: #D8D4C7;
         border-radius: 10px;
         padding: 6px 13px;
         height: 44px;
@@ -353,14 +354,14 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
         border-color: var(--gold);
         color: var(--gold-ink);
       }
-      .chip[aria-pressed="true"] .n { color: var(--gold-ink); opacity: .75; }
+      .chip[aria-pressed="true"] .n { color: var(--gold-ink); }
       .chip.zero { opacity: .45; }
 
       /* 大档（粗分档）：玄夜·暗金分层——深蓝灰底、细金灰边、米白主字、灰蓝数量字；
          金色只在分组标题与选中态出现，不铺满按钮；无阴影、无发光、无渐变 */
       .big-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-      .big-head-txt { flex: none; font-size: 11px; font-weight: 500; color: #b59643; letter-spacing: .08em; }
-      .big-head-line { flex: 1; height: 1px; background: #26314a; }
+      .big-head-txt { flex: none; font-size: 11px; font-weight: 500; color: #C4A568; letter-spacing: .08em; }
+      .big-head-line { flex: 1; height: 1px; background: #3A403A; }
       .big-row { display: flex; gap: 8px; margin-bottom: 10px; }
       .big-chip {
         flex: 1 1 0;
@@ -371,78 +372,80 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
         align-items: center;
         justify-content: center;
         gap: 1px;
-        background: #141c2d;
-        border: 1px solid #394357;
+        background: #292E2A;
+        border: 1px solid #444B43;
         border-radius: 7px;
-        color: #ede4cb;
+        color: #F1E8D5;
         padding: 0 6px;
         transition: background-color 150ms ease, border-color 150ms ease;
       }
       .big-range { font-size: 14px; font-weight: 500; line-height: 1.3; white-space: nowrap; }
       .big-n { font-size: 11px; font-weight: 400; line-height: 1.3; color: #a8afbd; font-variant-numeric: tabular-nums; white-space: nowrap; }
-      .big-chip:hover { background: #202a3c; border-color: #827044; }
-      .big-chip[aria-pressed="true"] { background: #292a27; border-color: #b59643; }
-      .big-chip[aria-pressed="true"] .big-range { color: #e6c875; }
-      .big-chip[aria-pressed="true"] .big-n { color: #d2c7a9; }
-      .big-chip[aria-pressed="true"]:hover { background: #292a27; border-color: #c9ab5e; }
+      .big-chip:hover { background: #343B34; border-color: #69715E; }
+      .big-chip[aria-pressed="true"] { background: #806A3E; border-color: #C4A568; }
+      .big-chip[aria-pressed="true"] .big-range { color: #FFF3D6; }
+      .big-chip[aria-pressed="true"] .big-n { color: #FFF3D6; }
+      .big-chip[aria-pressed="true"]:hover { background: #806A3E; border-color: #D7BA7D; }
       .big-chip.zero { opacity: .5; }
 
       /* 九位固定身份色（VARS 顺序即第 1–9 位）：只用在编号、左侧身份线和选中态上。
          .var-block 没有 data-var 属性，用 #varBlocks 内 nth-of-type(1–9) 定位；选中只变色、不加粗、不改尺寸 */
-      #varBlocks .var-block:nth-of-type(1) { border-left-color: #6F9BCB; }
-      #varBlocks .var-block:nth-of-type(1) .var-no { background: rgba(111,155,203,.18); color: #6F9BCB; border-color: rgba(111,155,203,.45); }
+      #varBlocks .var-block:nth-of-type(1) { border-left-color: #806D9B; }
+      #varBlocks .var-block:nth-of-type(1) .var-no { background: rgba(128,109,155,.18); color: #A193B5; border-color: rgba(128,109,155,.45); }
       #varBlocks .var-block:nth-of-type(1) .chip[aria-pressed="true"],
-      #varBlocks .var-block:nth-of-type(1) .big-chip[aria-pressed="true"] { background: #6F9BCB; border-color: #6F9BCB; color: #101522; }
+      #varBlocks .var-block:nth-of-type(1) .big-chip[aria-pressed="true"] { background: #7D6B98; border-color: #7D6B98; color: #FFFFFF; }
       #varBlocks .var-block:nth-of-type(1) .big-chip[aria-pressed="true"] .big-range,
-      #varBlocks .var-block:nth-of-type(1) .big-chip[aria-pressed="true"] .big-n { color: #101522; }
-      #varBlocks .var-block:nth-of-type(2) { border-left-color: #8EAB83; }
-      #varBlocks .var-block:nth-of-type(2) .var-no { background: rgba(142,171,131,.18); color: #8EAB83; border-color: rgba(142,171,131,.45); }
+      #varBlocks .var-block:nth-of-type(1) .big-chip[aria-pressed="true"] .big-n { color: #FFFFFF; }
+      #varBlocks .var-block:nth-of-type(2) { border-left-color: #527F78; }
+      #varBlocks .var-block:nth-of-type(2) .var-no { background: rgba(82,127,120,.18); color: #7FA09B; border-color: rgba(82,127,120,.45); }
       #varBlocks .var-block:nth-of-type(2) .chip[aria-pressed="true"],
-      #varBlocks .var-block:nth-of-type(2) .big-chip[aria-pressed="true"] { background: #8EAB83; border-color: #8EAB83; color: #101522; }
+      #varBlocks .var-block:nth-of-type(2) .big-chip[aria-pressed="true"] { background: #507B74; border-color: #507B74; color: #FFFFFF; }
       #varBlocks .var-block:nth-of-type(2) .big-chip[aria-pressed="true"] .big-range,
-      #varBlocks .var-block:nth-of-type(2) .big-chip[aria-pressed="true"] .big-n { color: #101522; }
-      #varBlocks .var-block:nth-of-type(3) { border-left-color: #63B4A9; }
-      #varBlocks .var-block:nth-of-type(3) .var-no { background: rgba(99,180,169,.18); color: #63B4A9; border-color: rgba(99,180,169,.45); }
+      #varBlocks .var-block:nth-of-type(2) .big-chip[aria-pressed="true"] .big-n { color: #FFFFFF; }
+      #varBlocks .var-block:nth-of-type(3) { border-left-color: #A47757; }
+      #varBlocks .var-block:nth-of-type(3) .var-no { background: rgba(164,119,87,.18); color: #B7947A; border-color: rgba(164,119,87,.45); }
       #varBlocks .var-block:nth-of-type(3) .chip[aria-pressed="true"],
-      #varBlocks .var-block:nth-of-type(3) .big-chip[aria-pressed="true"] { background: #63B4A9; border-color: #63B4A9; color: #101522; }
+      #varBlocks .var-block:nth-of-type(3) .big-chip[aria-pressed="true"] { background: #926A4D; border-color: #926A4D; color: #FFFFFF; }
       #varBlocks .var-block:nth-of-type(3) .big-chip[aria-pressed="true"] .big-range,
-      #varBlocks .var-block:nth-of-type(3) .big-chip[aria-pressed="true"] .big-n { color: #101522; }
-      #varBlocks .var-block:nth-of-type(4) { border-left-color: #D0A15D; }
-      #varBlocks .var-block:nth-of-type(4) .var-no { background: rgba(208,161,93,.18); color: #D0A15D; border-color: rgba(208,161,93,.45); }
+      #varBlocks .var-block:nth-of-type(3) .big-chip[aria-pressed="true"] .big-n { color: #FFFFFF; }
+      #varBlocks .var-block:nth-of-type(4) { border-left-color: #557B9B; }
+      #varBlocks .var-block:nth-of-type(4) .var-no { background: rgba(85,123,155,.18); color: #819DB5; border-color: rgba(85,123,155,.45); }
       #varBlocks .var-block:nth-of-type(4) .chip[aria-pressed="true"],
-      #varBlocks .var-block:nth-of-type(4) .big-chip[aria-pressed="true"] { background: #D0A15D; border-color: #D0A15D; color: #101522; }
+      #varBlocks .var-block:nth-of-type(4) .big-chip[aria-pressed="true"] { background: #527796; border-color: #527796; color: #FFFFFF; }
       #varBlocks .var-block:nth-of-type(4) .big-chip[aria-pressed="true"] .big-range,
-      #varBlocks .var-block:nth-of-type(4) .big-chip[aria-pressed="true"] .big-n { color: #101522; }
-      #varBlocks .var-block:nth-of-type(5) { border-left-color: #A78ACB; }
-      #varBlocks .var-block:nth-of-type(5) .var-no { background: rgba(167,138,203,.18); color: #A78ACB; border-color: rgba(167,138,203,.45); }
+      #varBlocks .var-block:nth-of-type(4) .big-chip[aria-pressed="true"] .big-n { color: #FFFFFF; }
+      #varBlocks .var-block:nth-of-type(5) { border-left-color: #9B8060; }
+      #varBlocks .var-block:nth-of-type(5) .var-no { background: rgba(155,128,96,.18); color: #AE987E; border-color: rgba(155,128,96,.45); }
       #varBlocks .var-block:nth-of-type(5) .chip[aria-pressed="true"],
-      #varBlocks .var-block:nth-of-type(5) .big-chip[aria-pressed="true"] { background: #A78ACB; border-color: #A78ACB; color: #101522; }
+      #varBlocks .var-block:nth-of-type(5) .big-chip[aria-pressed="true"] { background: #876F54; border-color: #876F54; color: #FFFFFF; }
       #varBlocks .var-block:nth-of-type(5) .big-chip[aria-pressed="true"] .big-range,
-      #varBlocks .var-block:nth-of-type(5) .big-chip[aria-pressed="true"] .big-n { color: #101522; }
-      #varBlocks .var-block:nth-of-type(6) { border-left-color: #C98282; }
-      #varBlocks .var-block:nth-of-type(6) .var-no { background: rgba(201,130,130,.18); color: #C98282; border-color: rgba(201,130,130,.45); }
+      #varBlocks .var-block:nth-of-type(5) .big-chip[aria-pressed="true"] .big-n { color: #FFFFFF; }
+      #varBlocks .var-block:nth-of-type(6) { border-left-color: #8C7182; }
+      #varBlocks .var-block:nth-of-type(6) .var-no { background: rgba(140,113,130,.18); color: #A994A1; border-color: rgba(140,113,130,.45); }
       #varBlocks .var-block:nth-of-type(6) .chip[aria-pressed="true"],
-      #varBlocks .var-block:nth-of-type(6) .big-chip[aria-pressed="true"] { background: #C98282; border-color: #C98282; color: #101522; }
+      #varBlocks .var-block:nth-of-type(6) .big-chip[aria-pressed="true"] { background: #856B7C; border-color: #856B7C; color: #FFFFFF; }
       #varBlocks .var-block:nth-of-type(6) .big-chip[aria-pressed="true"] .big-range,
-      #varBlocks .var-block:nth-of-type(6) .big-chip[aria-pressed="true"] .big-n { color: #101522; }
-      #varBlocks .var-block:nth-of-type(7) { border-left-color: #7FA8C9; }
-      #varBlocks .var-block:nth-of-type(7) .var-no { background: rgba(127,168,201,.18); color: #7FA8C9; border-color: rgba(127,168,201,.45); }
+      #varBlocks .var-block:nth-of-type(6) .big-chip[aria-pressed="true"] .big-n { color: #FFFFFF; }
+      #varBlocks .var-block:nth-of-type(7) { border-left-color: #66865E; }
+      #varBlocks .var-block:nth-of-type(7) .var-no { background: rgba(102,134,94,.18); color: #89A283; border-color: rgba(102,134,94,.45); }
       #varBlocks .var-block:nth-of-type(7) .chip[aria-pressed="true"],
-      #varBlocks .var-block:nth-of-type(7) .big-chip[aria-pressed="true"] { background: #7FA8C9; border-color: #7FA8C9; color: #101522; }
+      #varBlocks .var-block:nth-of-type(7) .big-chip[aria-pressed="true"] { background: #5E7B56; border-color: #5E7B56; color: #FFFFFF; }
       #varBlocks .var-block:nth-of-type(7) .big-chip[aria-pressed="true"] .big-range,
-      #varBlocks .var-block:nth-of-type(7) .big-chip[aria-pressed="true"] .big-n { color: #101522; }
-      #varBlocks .var-block:nth-of-type(8) { border-left-color: #B69B65; }
-      #varBlocks .var-block:nth-of-type(8) .var-no { background: rgba(182,155,101,.18); color: #B69B65; border-color: rgba(182,155,101,.45); }
+      #varBlocks .var-block:nth-of-type(7) .big-chip[aria-pressed="true"] .big-n { color: #FFFFFF; }
+      #varBlocks .var-block:nth-of-type(8) { border-left-color: #A18B4E; }
+      #varBlocks .var-block:nth-of-type(8) .var-no { background: rgba(161,139,78,.18); color: #AF9C69; border-color: rgba(161,139,78,.45); }
       #varBlocks .var-block:nth-of-type(8) .chip[aria-pressed="true"],
-      #varBlocks .var-block:nth-of-type(8) .big-chip[aria-pressed="true"] { background: #B69B65; border-color: #B69B65; color: #101522; }
+      #varBlocks .var-block:nth-of-type(8) .big-chip[aria-pressed="true"] { background: #847240; border-color: #847240; color: #FFFFFF; }
       #varBlocks .var-block:nth-of-type(8) .big-chip[aria-pressed="true"] .big-range,
-      #varBlocks .var-block:nth-of-type(8) .big-chip[aria-pressed="true"] .big-n { color: #101522; }
-      #varBlocks .var-block:nth-of-type(9) { border-left-color: #8E9EB5; }
-      #varBlocks .var-block:nth-of-type(9) .var-no { background: rgba(142,158,181,.18); color: #8E9EB5; border-color: rgba(142,158,181,.45); }
+      #varBlocks .var-block:nth-of-type(8) .big-chip[aria-pressed="true"] .big-n { color: #FFFFFF; }
+      #varBlocks .var-block:nth-of-type(9) { border-left-color: #71818B; }
+      #varBlocks .var-block:nth-of-type(9) .var-no { background: rgba(113,129,139,.18); color: #909DA5; border-color: rgba(113,129,139,.45); }
       #varBlocks .var-block:nth-of-type(9) .chip[aria-pressed="true"],
-      #varBlocks .var-block:nth-of-type(9) .big-chip[aria-pressed="true"] { background: #8E9EB5; border-color: #8E9EB5; color: #101522; }
+      #varBlocks .var-block:nth-of-type(9) .big-chip[aria-pressed="true"] { background: #67757E; border-color: #67757E; color: #FFFFFF; }
       #varBlocks .var-block:nth-of-type(9) .big-chip[aria-pressed="true"] .big-range,
-      #varBlocks .var-block:nth-of-type(9) .big-chip[aria-pressed="true"] .big-n { color: #101522; }
+      #varBlocks .var-block:nth-of-type(9) .big-chip[aria-pressed="true"] .big-n { color: #FFFFFF; }
+
+      #varBlocks .chip[aria-pressed="true"] .n { color: #FFFFFF; }
 
       .btn {
         border: 1px solid var(--line);
@@ -479,7 +482,7 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
 
       /* 结果 */
       .verdict {
-        background: rgba(217, 180, 92, .07);
+        background: #453A22;
         border: 1px solid var(--gold);
         border-radius: var(--radius);
         padding: 18px;
@@ -787,7 +790,7 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
       .auto-summary { color: var(--ink2); font-size: 14px; margin: 14px 0 0; }
       .auto-best {
         margin-top: 14px;
-        background: rgba(217, 180, 92, .07);
+        background: #453A22;
         border: 1px solid var(--gold);
         border-radius: var(--radius);
         padding: 16px;
@@ -831,6 +834,47 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
          天数再多在框里上下滑，不占满屏幕 */
       .stab-day-scroll { max-height: 200px; overflow-y: auto; margin-top: 8px; padding-right: 2px; }
       .stab-day-row { display: flex; flex-wrap: wrap; gap: 8px; }
+      /* 自动榜紧凑外观（对齐预览版）：小字、一行榜切换、折叠合并、榜行紧凑 */
+      #stabInfo { font-size: 13px; margin: 0 0 8px; line-height: 1.5; color: var(--dim); }
+      #stabInfo b { color: var(--gold); }
+      .stab-tabs { display: flex; gap: 6px; margin-bottom: 6px; }
+      .stab-tab { flex: 1 1 0; min-height: 36px; padding: 6px 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink2); font-size: 14px; font-weight: 600; cursor: pointer; }
+      .stab-tab[aria-pressed="true"] { background: var(--sel); border-color: #C4A568; color: #FFF3D6; }
+      .stab-fold { margin: 0 0 8px; }
+      .stab-fold > summary { cursor: pointer; color: var(--dim); font-size: 13px; font-weight: 400; padding: 2px 0; }
+      .stab-fold .hint { font-size: 13px; line-height: 1.6; }
+      .stab-day-row .chip { min-height: 34px; padding: 5px 10px; font-size: 13px; }
+      .stab-small-btn { min-height: 32px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--gold); font-size: 13px; cursor: pointer; }
+      .stab-small-btn[aria-pressed="true"] { background: var(--sel); color: #FFF3D6; border-color: #C4A568; font-weight: 700; }
+      #stabList .rank-list { margin-top: 4px; gap: 6px; }
+      #stabList .rank-row { padding: 9px 11px; border-radius: 10px; }
+      #stabList .rank-no { font-size: 13.5px; }
+      #stabList .rank-rate { font-size: 17px; }
+      #stabList .rank-n { font-size: 12.5px; }
+      #stabList .rank-combo { margin-top: 2px; font-size: 13.5px; line-height: 1.45; }
+      #stabList .rank-spark { height: 18px; margin-top: 3px; }
+      .stab-row-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
+      .stab-row-foot .rank-detail { margin-top: 0; flex: 1 1 auto; min-width: 0; }
+      /* 体检真榜 */
+      .true-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 14px 0 6px; }
+      .true-title { font-family: "Noto Serif SC", serif; font-weight: 900; font-size: 22px; color: #F1E8D5; }
+      .true-day { color: var(--dim); font-size: 12.5px; flex: none; }
+      .true-count { color: var(--ink2); font-size: 13.5px; margin: 0 0 10px; font-variant-numeric: tabular-nums; }
+      .true-count b { color: #FFE6A5; font-size: 17px; }
+      .true-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+      .true-row { background: #453A22; border: 1px solid #B9974F; border-radius: 12px; padding: 13px 15px; color: #FFE6A5; }
+      .true-top { display: flex; align-items: baseline; gap: 12px; }
+      .true-no { font-family: "Noto Serif SC", serif; font-weight: 700; font-size: 15px; flex: none; }
+      .true-rate { font-size: 32px; font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+      .true-combo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 15px; }
+      .true-chip { background: #263F35; color: #B5E4C9; border-radius: 7px; padding: 2px 9px; font-weight: 700; }
+      .true-chip.filler { background: #303330; color: #B4B5AC; font-weight: 400; font-size: 13.5px; }
+      .true-meta { margin-top: 9px; padding-top: 8px; border-top: 1px solid rgba(185,151,79,.45); color: #E8D9AE; font-size: 13px; line-height: 1.65; font-variant-numeric: tabular-nums; }
+      .true-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; }
+      .true-foot details { flex: 1 1 auto; min-width: 0; }
+      .true-foot summary { cursor: pointer; color: #CBB877; font-size: 12.5px; }
+      .true-zero { background: #303330; border: 1px solid #62645F; border-radius: 12px; padding: 18px 15px; color: #B4B5AC; font-size: 16px; margin-bottom: 16px; }
+      .true-zero b { font-size: 30px; color: #F1E8D5; }
       .auto-empty { color: var(--ink2); font-size: 14.5px; margin-top: 14px; }
       .size-head { font-weight: 700; font-size: 15.5px; margin: 20px 0 0; }
       .size-note { color: var(--dim); font-size: 13px; margin: 2px 0 0; }
@@ -875,7 +919,7 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
 
       /* 涨跌停（第五步） */
       .limit-btns { display: flex; flex-wrap: wrap; gap: 10px; }
-      .limit-btn[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); font-weight: 700; }
+      .limit-btn[aria-pressed="true"] { background: var(--sel); border-color: #C4A568; color: #FFF3D6; font-weight: 700; }
       .limit-info { color: var(--ink2); font-size: 14px; margin: 12px 0 0; line-height: 1.7; }
       .limit-info b { color: var(--ink); }
       /* 涨跌停按下后被暗掉的档：比平时的零计数更暗，一眼能分清是被涨跌停暗掉的 */
@@ -1015,7 +1059,6 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
       <button class="appcard" id="open-lab" type="button">
         <span class="glyph">验</span>
         <h3>看着吧实验室</h3>
-        <p>九位密码逐位筛选、实时胜率，涨跌停密码变暗（认「是否涨停 / 是否跌停」两列，有字符就算），上传新表按标准格式同步更新。实验室默认没有数据，上传文件后才有内容。</p>
       </button>
     </div>
     <div id="sync-mini" style="margin-top:18px;max-width:44rem"></div>
@@ -1059,7 +1102,6 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
 
         <header class="top">
         <h1>看着吧实验室</h1>
-        <p class="sub">九位密码一位一位选，全对上的票才选出来，胜率按表里的「有效情况」算。先把表传上来，下面才有内容；以后加了新数据再传一次就行。</p>
       </header>
 
       <section aria-labelledby="s1">
@@ -1067,43 +1109,20 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
           <span class="step-no">一</span>
           <div>
             <h2 id="s1">数据</h2>
-            <details><summary style="cursor:pointer">说明（点开看）</summary><p class="hint">表按老格式传就行，加了新数据再传一次。</p></details>
           </div>
         </div>
         <div class="card">
           <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="上传 xlsx 文件">
             <div class="dz-title">点这里选文件，或把 xlsx 拖进来</div>
-            <div class="dz-sub">支持 .xlsx / .xls / .csv，文件只在本页里读，不上传到任何地方</div>
           </div>
           <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden />
           <div class="data-info" id="dataInfo"></div>
           <div class="sync-ok" id="syncOk" role="status"></div>
           <div class="data-err" id="dataErr"></div>
           <details class="fmt-box">
-            <summary class="fmt-title">标准格式与模板下载<span class="fmt-open-hint">收起中，需要时点开</span></summary>
-            <p class="fmt-desc">文件类型 .xlsx（也兼容 .xls / .csv）· 工作表用「详细」页，第一行是表头，和你原文件一模一样，只在委比后面多了「内外盘」「市净值率」两列：T日大盘环境、T+1日大盘环境、名称、组别、昨收、最高、换手率、量比、委比、内外盘、市净值率、T+1日收盘价、开盘涨幅、有效情况、是否涨停、是否跌停。表头名字一个字都不要改；应用实际读其中 12 列：下表这 10 列，再加「是否涨停」「是否跌停」两列（第五步涨跌停用，列里有字符就算）；其余列（昨收、最高、T+1 那几列）原样留着、不用管。列的顺序可以换，但这 10 列不能少、不能改名。数据从表头下一行开始，一行一只票。以后补数据、补字段，都在这个格式上往下加行，重新传上来即可同步。</p>
-            <div class="fmt-scroll">
-              <table class="fmt-table">
-                <thead><tr><th>列（表头原文）</th><th>怎么写</th><th>例子</th><th>缺了会怎样</th></tr></thead>
-                <tbody>
-                  <tr><td><b>名称</b></td><td>股票名称，文本</td><td><code>风范股份</code></td><td>能算，只是选出来的票没名字显示</td></tr>
-                  <tr><td><b>T日大盘环境</b></td><td>只写「涨」或「跌」。注意旁边还有一列「T+1日大盘环境」，别弄混——应用读的是 <b>T 日</b>这一列</td><td><code>涨</code> / <code>跌</code></td><td>缺了：大盘方向那一位选不了它</td></tr>
-                  <tr><td><b>组别</b></td><td>A / B / C 组和区间写在同一格，<b>连着写：组别 + 区间数字，不要空格、不要 % 号</b>。区间必须符合预设格式 0-1 至 8-9，9% 以上写 <code>9以上</code> 一类；小数区间、下限大于上限、宽度不对的会判异常。C 组平盘只写组别，不写区间</td><td><code>A组0-1</code>、<code>B组6-7</code>、<code>A组9以上</code>、<code>C组</code></td><td>缺组别：组别/区间两位选不了它；A、B 组缺区间：只有区间那一位选不了</td></tr>
-                  <tr><td><b>换手率</b></td><td>数字，单位 %，可带 % 号</td><td><code>5.34</code> / <code>5.34%</code></td><td>缺了：换手率那一位选不了它</td></tr>
-                  <tr><td><b>量比</b></td><td>数字</td><td><code>1.85</code></td><td>缺了：量比那一位选不了它</td></tr>
-                  <tr><td><b>委比</b></td><td>数字，单位 %，可带 % 号，可为负数</td><td><code>63.04</code> / <code>-40.77</code></td><td>缺了：委比那一位选不了它</td></tr>
-                  <tr><td><b>内外盘</b></td><td>数字，外盘 ÷ 内盘。同花顺表头里就有这一列，收盘后记下来——它跟委比一样当天才有，过去了补不回来</td><td><code>0.85</code> / <code>1.42</code></td><td>缺了：内外盘那一位选不了它</td></tr>
-                  <tr><td><b>市净值率</b></td><td>数字，股价 ÷ 每股净资产；小于 1 就是破净。历史能从同花顺翻出来补</td><td><code>0.72</code> / <code>2.35</code></td><td>缺了：市净值率那一位选不了它</td></tr>
-                  <tr><td><b>开盘涨幅</b></td><td>数字，单位 %，涨为正、跌为负，0 就是平开（这是 T+1 日的开盘涨幅）</td><td><code>0.94</code> / <code>-1.03</code> / <code>0</code></td><td>缺了：开盘那一位选不了它</td></tr>
-                  <tr><td><b>有效情况</b></td><td>严格只认「是 / 有效 / 1」为有效、「否 / 无效 / 0」为无效，其他写法一律无法识别——<b>这一列必填</b></td><td><code>是</code> / <code>否</code></td><td>缺了或写法无法识别：没法算胜率，这一行跳过并在数据栏标明跳过行数</td></tr>
-                  <tr><td><b>是否涨停</b></td><td>涨停了就在列里写字，<b>有字符就算涨停</b>（是 / 曾 / 停牌都算）；没涨停就空着</td><td><code>是</code> / <code>曾</code></td><td>缺了或整列空着：第五步「涨停」没有可认的数据</td></tr>
-                  <tr><td><b>是否跌停</b></td><td>同涨停：<b>有字符就算跌停</b>（是 / 曾 / 停牌都算）；没跌停就空着</td><td><code>是</code> / <code>停牌</code></td><td>缺了或整列空着：第五步「跌停」没有可认的数据</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="fmt-actions">
+            <summary class="fmt-title">模板下载</summary>
+<div class="fmt-actions">
               <button type="button" class="btn" id="tplBtn">下载标准格式模板 (.xlsx)</button>
-              <span class="fmt-note">模板里已带好「详细」页，16 列同名同序（比原文件多了「内外盘」「市净值率」两列，排在委比后面），照着填就不会读失败。</span>
             </div>
           </details>
         </div>
@@ -1114,7 +1133,6 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
           <span class="step-no">二</span>
           <div>
             <h2 id="s2">九位密码，逐位选</h2>
-            <details><summary style="cursor:pointer">说明（点开看）</summary><p class="hint">一位一位选，档后面是还剩多少只；「全部」就是这一位不管。</p></details>
           </div>
         </div>
         <div class="card">
@@ -1127,12 +1145,11 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
           <span class="step-no">三</span>
           <div>
             <h2 id="s3">实时胜率</h2>
-            <p class="hint">密码一改，这里马上重算。对上的票在下面，点开看名单，绿点是有效、红点是无效。</p>
           </div>
         </div>
         <div class="verdict" id="verdict" aria-live="polite"></div>
         <details class="card names-box">
-          <summary class="names-summary"><span id="namesTitle">选出来的票</span><span class="names-open-hint">收起中，需要时点开</span></summary>
+          <summary class="names-summary"><span id="namesTitle">选出来的票</span></summary>
           <div class="names-body">
             <div class="name-chips" id="nameChips"></div>
             <div class="names-more" id="namesMore"></div>
@@ -1144,8 +1161,7 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
         <div class="step-head">
           <span class="step-no">四</span>
           <div>
-            <h2 id="s4">自动组合：三张榜单，分开看</h2>
-            <details><summary style="cursor:pointer">说明（点开看）</summary><p class="hint">几位密码一个榜，天天赢、赢得久的排前面。</p></details>
+            <h2 id="s4">自动组合榜单</h2>
           </div>
         </div>
         <div class="card">
@@ -1160,8 +1176,7 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
       <section aria-labelledby="s4m">
         <div class="step-head">
           <div>
-            <h2 id="s4m">条件匹配度：手动偏好档</h2>
-            <details><summary style="cursor:pointer">说明（点开看）</summary><p class="hint">你点亮哪几档，就数每只票对上几档。</p></details>
+            <h2 id="s4m">条件匹配度</h2>
           </div>
         </div>
         <div class="card">
@@ -1173,8 +1188,7 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
         <div class="step-head">
           <span class="step-no">五</span>
           <div>
-            <h2 id="s5">涨跌停：密码变暗</h2>
-            <details><summary style="cursor:pointer">说明（点开看）</summary><p class="hint">按涨停只留有涨停票的密码；按跌停把跌停票扣掉。再按一次取消。</p></details>
+            <h2 id="s5">涨跌停</h2>
           </div>
         </div>
         <div class="card">
@@ -1190,7 +1204,7 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
         <div class="step-head">
           <span class="step-no">六</span>
           <div>
-            <h2 id="s6">全组合稳定性排名</h2>
+            <h2 id="s6">自动组合榜单</h2>
           </div>
         </div>
         <div class="card">
@@ -1198,10 +1212,6 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
           <div id="stabList"></div>
         </div>
       </section>
-
-      <footer>
-        灯的颜色：红 = 选出的票不到 30 只，太少；黄 = 30–99 只，能看个方向；绿 = 100 只以上，够看了。区间只对 A、B 组：C 组是平盘，没有区间，选了 C 组时区间这一位自动停用，C 组不算占用区间这一位。缺字段的行不整行丢：缺哪一位，那一位选具体档时它不计入，其余位照常参加；以后把那一位补上，重新传表就接上了，不用重来。涨跌停只认「是否涨停」「是否跌停」两列，列里有字符就算，只变暗密码、不算胜率。表格一律按第一步的标准格式更新，后续文件只要格式不变，传上来应用就同步到最新数据。
-      </footer>
     </div>
   </main>
 
@@ -1218,7 +1228,7 @@ function nowISO(){ return new Date().toISOString(); }
 function fmtTime(iso){ if(!iso) return "暂无"; var d=new Date(iso); return isNaN(d.getTime())?"暂无":d.toLocaleString("zh-CN",{hour12:false}); }
 function uid(){ return Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4); }
 
-var APP_VERSION = "0.1.12";
+var APP_VERSION = "0.1.13";
 var VERSION_URL = "https://raw.githubusercontent.com/1binbinbin999-cloud/dache-app/main/version.json";
 var LS_REC = "dache.readings", LS_DEL = "dache.deleted", LS_SYNC = "dache.sync";
 var VAULT_KEY = "dache.vault", TOKEN_KEY = "dache.token";
@@ -2795,7 +2805,7 @@ function renderLibrary(){
       function renderDataInfo() {
         var d = state.data;
         if (!d.length) {
-          $("dataInfo").innerHTML = "<b>暂无数据。</b>实验室里现在一条数据都没有——把你的表按标准格式传上来，下面的筛选和胜率才会出内容。";
+          $("dataInfo").innerHTML = "<b>暂无数据</b>";
           return;
         }
         var win = 0, miss = { grp: 0, bin: 0, hs: 0, lb: 0, wb: 0, nwb: 0, pb: 0, op: 0 };
@@ -2871,7 +2881,7 @@ function renderLibrary(){
         }
       }
 
-      var PWD_COLORS = ["#6F9BCB", "#8EAB83", "#63B4A9", "#D0A15D", "#A78ACB", "#C98282", "#7FA8C9", "#B69B65", "#8E9EB5"];
+      var PWD_COLORS = ["#806D9B", "#527F78", "#A47757", "#557B9B", "#9B8060", "#8C7182", "#66865E", "#A18B4E", "#71818B"];
       function pwdItemsNow() {
         var isCNow = state.sel.grp === "C";
         var items = [];
@@ -2889,7 +2899,7 @@ function renderLibrary(){
       // ---------- 渲染：九位选择器 ----------
       function renderVars() {
         if (!state.data.length) {
-          $("varBlocks").innerHTML = '<p class="hint" style="margin:0">暂无数据，请先上传文件。上传后，九位密码的档位和每档后面的数量会按你的表显示出来。</p>';
+          $("varBlocks").innerHTML = '<p class="hint" style="margin:0">暂无数据</p>';
           state.pwdFlat = "";
           return;
         }
@@ -2904,9 +2914,8 @@ function renderLibrary(){
           // 选了 C 组时区间这一位不用选，但格子照常渲染、只是禁用置灰——区块高度和平时一样，不塌、不跳。
           var dis = binOff ? " disabled" : "";
           html += '<div class="var-block"><div class="var-head"><span class="var-no">' + vd.no +
-            '</span><span class="var-name">' + vd.name + '</span><span class="var-note">' +
-            (binOff ? "已选 C 组——C 组是平盘，没有区间，这一位不用选" : vd.note) +
-            "</span></div>";
+            '</span><span class="var-name">' + vd.name + '</span>' +
+            "</div>";
           var curOpt = optOf(vd);
           if (vd.bigOpts) {
             html += '<div class="big-head"><span class="big-head-txt">粗分档</span><span class="big-head-line"></span></div>';
@@ -4173,14 +4182,157 @@ function renderLibrary(){
         flush();
         return '<svg class="rank-spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true">' + out.join("") + "</svg>";
       }
+      // ---------- 体检真榜 ----------
+      // 三榜各前30共90个：门槛/单日扎堆/大盘绑架先淘汰，再逐位、两两拿掉查凑数；
+      // 过了的瘦身成真密码混排真前10，没过不凑数。混排同一把尺子：
+      // 原始分 = 0.6*经常赢 + 0.4*幅度（沿用现有量纲）；最终分 = 基准 + 可信度*(原始分-基准)，
+      // 可信度 = N/(N+20)，N = 瘦身真密码出现次数、每天封顶5计入有效样本。
+      // 基准取固定中性值0.5（经常赢中性0.5、幅度中性0.5时原始分正好0.5），不用全体候选均值：
+      // 候选是各榜前30、本身偏高，拿它当基准会随榜单漂移。取消成熟度*样本折扣双重惩罚；
+      // 下面3/6/8三榜公式不动。
+      function subsetStats(boardId, dayIdx, selMap, keepKeys) {
+        var n = 0, win = 0, trig = 0, winDays = 0, excessSum = 0, maxDay = 0, effN = 0;
+        for (var d = 0; d <= dayIdx && d < state.batches.length; d++) {
+          var b = state.batches[d], bd = (b.boards || {})[boardId];
+          if (!bd) continue;
+          var dn = 0, dw = 0;
+          Object.keys(bd.combos).forEach(function (key) {
+            var sm = selMapOfKey(key), ok = true;
+            for (var i = 0; i < keepKeys.length; i++) {
+              var k = keepKeys[i];
+              if (sm[k] !== selMap[k] && !(k === "bin" && sm[k] === "all" && sm.grp === "C")) { ok = false; break; }
+            }
+            if (ok) { dn += bd.combos[key][0]; dw += bd.combos[key][1]; }
+          });
+          if (!dn) continue;
+          var baseRate = b.base && b.base[0] ? b.base[1] / b.base[0] : 0;
+          var excess = dw / dn - baseRate;
+          n += dn; win += dw; trig++; excessSum += excess; effN += Math.min(dn, 5);
+          if (excess > 0) winDays++;
+          if (dn > maxDay) maxDay = dn;
+        }
+        var avgExcess = trig ? excessSum / trig : 0;
+        var adj = n ? (n * avgExcess) / (n + 15) : 0;
+        var consistency = trig ? winDays / trig : 0;
+        var magnitude = Math.max(0, Math.min(1, 0.5 + adj));
+        var rawScore = 0.6 * consistency + 0.4 * magnitude;
+        return {
+          n: n, win: win, trig: trig, winDays: winDays, maxDay: maxDay, effN: effN,
+          rate: n ? win / n : 0, avgExcess: avgExcess, rawScore: rawScore,
+          score: rawScore
+        };
+      }
+      function slimCombo(boardId, dayIdx, selMap, varKeys) {
+        var keep = varKeys.slice(), filler = [];
+        var cur = subsetStats(boardId, dayIdx, selMap, keep);
+        var origExcess = cur.avgExcess; // 凑数判定始终对原始完整组合，不许逐步累计漂移
+        var guard = 0;
+        while (keep.length > 1 && guard++ < 20) {
+          var best = null;
+          // 先逐位拿掉
+          keep.forEach(function (k) {
+            var trial = keep.filter(function (x) { return x !== k; });
+            var st = subsetStats(boardId, dayIdx, selMap, trial);
+            if (st.avgExcess >= origExcess - 0.01 && (!best || st.avgExcess > best.st.avgExcess))
+              best = { drop: [k], keep: trial, st: st };
+          });
+          // 逐位都不行再两两拿掉（凑数可能不止一位、互为替身）
+          if (!best && keep.length > 2) {
+            for (var i = 0; i < keep.length; i++) for (var j = i + 1; j < keep.length; j++) {
+              var trial2 = keep.filter(function (x) { return x !== keep[i] && x !== keep[j]; });
+              var st2 = subsetStats(boardId, dayIdx, selMap, trial2);
+              if (st2.avgExcess >= origExcess - 0.01 && (!best || st2.avgExcess > best.st.avgExcess))
+                best = { drop: [keep[i], keep[j]], keep: trial2, st: st2 };
+            }
+          }
+          if (!best) break;
+          filler = filler.concat(best.drop);
+          keep = best.keep; cur = best.st;
+        }
+        return { keep: keep, filler: filler, stats: cur };
+      }
+      function computeTrueBoard(dayIdx) {
+        var gates = { 3: [5, 12, 0], 6: [3, 7, 0], 8: [2, 4, 0.75] };
+        var checked = 0, passed = [], failed = 0;
+        boardsList().forEach(function (board) {
+          var len = board.varKeys.length;
+          var gate = gates[len] || (len <= 3 ? gates[3] : len <= 6 ? gates[6] : gates[8]);
+          rankingAt(dayIdx, board.id).slice(0, 30).forEach(function (e) {
+            checked++;
+            var selMap = selMapOfKey(e.key);
+            var full = subsetStats(board.id, dayIdx, selMap, board.varKeys);
+            var why = "";
+            if (e.trig < gate[0] || e.n < gate[1] || e.rate < gate[2]) why = "出现太少";
+            else if (full.n && full.maxDay / full.n >= 0.5) why = "大半挤在同一天";
+            else if (full.avgExcess <= 0) why = "没跑赢当天平均";
+            if (why) { failed++; return; }
+            var slim = slimCombo(board.id, dayIdx, selMap, board.varKeys);
+            var slimSel = {};
+            VARS.forEach(function (vd) { slimSel[vd.key] = slim.keep.indexOf(vd.key) >= 0 ? selMap[vd.key] : "all"; });
+            passed.push({
+              boardLen: len, boardRank: e.rank, selMap: selMap, slimSel: slimSel,
+              keep: slim.keep, filler: slim.filler, stats: slim.stats,
+              dedupKey: comboKeyOf(slimSel)
+            });
+          });
+        });
+        // 混排最终分：同一把尺子收缩，基准0.5、可信度 effN/(effN+20)
+        passed.forEach(function (x) {
+          var cred = x.stats.effN / (x.stats.effN + 20);
+          x.stats.credibility = cred;
+          x.stats.score = 0.5 + cred * (x.stats.rawScore - 0.5);
+        });
+        var seen = {}, uniq = [];
+        passed.sort(function (a, b) { return b.stats.score - a.stats.score; });
+        passed.forEach(function (x) { if (!seen[x.dedupKey]) { seen[x.dedupKey] = 1; uniq.push(x); } });
+        return { checked: checked, passed: passed.length, failed: failed, top: uniq.slice(0, 10), uniq: uniq.length };
+      }
+      function trueBoardHtml(dayIdx) {
+        var cacheKey = dayIdx + "|" + state.batches.map(function (b) { return b.hash; }).join(",");
+        if (!state.trueBoardCache || state.trueBoardCache.key !== cacheKey)
+          state.trueBoardCache = { key: cacheKey, tb: computeTrueBoard(dayIdx) };
+        var tb = state.trueBoardCache.tb;
+        state.trueBoardTop = tb.top;
+        var shortName = { mkt: "大盘", grp: "组别", bin: "区间", hs: "换手", lb: "量比", wb: "委比", nwb: "内外盘", pb: "市净值率", op: "开盘" };
+        var html = '<div class="true-head"><span class="true-title">体检真榜</span>' +
+          '<span class="true-day">算到第 ' + (dayIdx + 1) + ' 天</span></div>' +
+          '<p class="true-count"><b>' + tb.top.length + '</b> 个进真前 10 · 查了 ' + tb.checked +
+          ' 个 · 过了 ' + tb.passed + ' 个 · 没过 ' + tb.failed + ' 个</p>';
+        if (!tb.top.length) return html + '<div class="true-zero"><b>0</b> 个</div>';
+        html += '<div class="true-list">' + tb.top.map(function (x, idx) {
+          var chips = x.keep.concat(x.filler).sort(function (a, b) {
+            return VARS.map(function (v) { return v.key; }).indexOf(a) - VARS.map(function (v) { return v.key; }).indexOf(b);
+          }).map(function (k) {
+            var vd = VARS.filter(function (v) { return v.key === k; })[0];
+            var isFiller = x.filler.indexOf(k) >= 0;
+            return '<span class="true-chip' + (isFiller ? " filler" : "") + '">' +
+              esc(labelFor(vd, optByVal(vd, x.selMap[k]))) + (isFiller ? "（凑数）" : "") + "</span>";
+          }).join('<span aria-hidden="true">·</span>');
+          var fillerNames = x.filler.map(function (k) { return shortName[k] || k; }).join("、");
+          return '<div class="true-row">' +
+            '<div class="true-top"><span class="true-no">第 ' + (idx + 1) + ' 名</span>' +
+            '<span class="true-rate">' + (x.stats.rate * 100).toFixed(1) + '%</span></div>' +
+            '<div class="true-combo">' + chips + "</div>" +
+            '<div class="true-meta">来自 ' + x.boardLen + ' 位榜第 ' + x.boardRank + ' 名 · 真密码 ' + x.keep.length +
+            ' 位' + (fillerNames ? " · 凑数：" + esc(fillerNames) : "") +
+            '<br>出现 ' + x.stats.trig + ' 天，赢 ' + x.stats.winDays + ' 天 · 共 ' + x.stats.n +
+            ' 次，有效 ' + x.stats.win + ' 次</div>' +
+            '<div class="true-foot"><details><summary>详情</summary><div class="rank-n" style="color:#E8D9AE;margin-top:4px">' +
+            esc(sentenceFor(x.selMap)) + "</div></details>" +
+            '<button type="button" class="stab-small-btn" data-true-pin="' + idx + '" aria-pressed="' +
+            isPinnedSel(x.slimSel) + '">' + (isPinnedSel(x.slimSel) ? "已定住，再点取消" : "点这里定住") +
+            "</button></div></div>";
+        }).join("") + "</div>";
+        return html;
+      }
       function renderStability() {
         var info = $("stabInfo"), box = $("stabList");
         if (!info || !box) return;
         if (!state.batches.length) {
-          box.innerHTML = '<p class="auto-empty">还没传表。把总表传上来，下划线分开的每一段就是一天，榜单自动排好；以后每天加一段再传，榜单自己更新。</p>' +
-            (state.lastIngestHashes.length ? '<details style="margin-bottom:10px"><summary style="cursor:pointer">榜单数据（点开看）</summary>' +
-              '<button type="button" class="chip" data-undo-ingest="1" style="margin-top:6px">撤销上次传表</button></details>' : "");
-          info.textContent = state.stabNote ? state.stabNote : "还没传表，传上来榜单就出来。";
+          box.innerHTML = '<p class="auto-empty">暂无数据</p>' +
+            (state.lastIngestHashes.length ? '<details class="stab-fold"><summary>榜单数据（点开看）</summary>' +
+              '<button type="button" class="stab-small-btn" data-undo-ingest="1" style="margin-top:6px">撤销上次传表</button></details>' : "");
+          info.textContent = state.stabNote || "";
           Array.prototype.forEach.call(box.querySelectorAll("[data-undo-ingest]"), function (btn) {
             btn.addEventListener("click", undoLastIngest);
           });
@@ -4200,8 +4352,8 @@ function renderLibrary(){
             var vd = VARS.filter(function (v) { return v.key === k; })[0];
             return vd ? vd.name : k;
           }).join("+");
-          return '<button type="button" class="chip" data-stab-board="' + esc(bd.id) + '" aria-pressed="' + (bd.id === board.id) + '">' +
-            bd.varKeys.length + " 位榜（" + esc(names) + "）</button>";
+          return '<button type="button" class="stab-tab" title="' + esc(names) + '" data-stab-board="' + esc(bd.id) + '" aria-pressed="' + (bd.id === board.id) + '">' +
+            bd.varKeys.length + " 位榜</button>";
         }).join("");
         // 逐日明细不逐条列：按每天实际有数的密码位，把连续相同的天合并成范围，
         // 如「第2–9天 · 3位（大盘/组别/区间）」，藏折叠；选天按钮也藏折叠，
@@ -4232,19 +4384,16 @@ function renderLibrary(){
           var vd = VARS.filter(function (v) { return v.key === k; })[0];
           return vd ? vd.name : k;
         }).join("、");
-        var explain = '<details style="margin-bottom:10px"><summary style="cursor:pointer">这榜怎么排（点开看）</summary>' +
-          '<p class="hint">这榜只看' + esc(condNames) + '这' + board.varKeys.length + '个条件，找出哪些组合表现更好。排得越靠前，说明它出现的日子里，越经常比当天其他股票表现好，而且出现次数也够；刚出现几次的组合先排后面，等数据多了再重新排。开盘是第二天的数据，不进这榜，只在手动选里对照看。点一行可以把这个组合固定住，再点一次就取消。</p></details>';
-        var undoFold = '<details style="margin-bottom:10px"><summary style="cursor:pointer">榜单数据（点开看）</summary>' +
-          '<div class="rank-n" style="margin-top:6px">已记 ' + state.batches.length + ' 天。传错表时，撤销上次传表会删掉上次新记的那几天，之前的不会动。</div>' +
+        var head = '<div class="stab-tabs">' + boardOpts + "</div>" +
+          '<details class="stab-fold"><summary>算到第' + (day + 1) + '天</summary>' +
+          rangeLines +
+          '<div class="rank-n" style="margin-top:8px">算到哪一天：</div>' +
+          '<div class="stab-day-scroll"><div class="stab-day-row">' + dayBtns + "</div></div>" +
+          '<div class="rank-n" style="margin-top:8px">已记 ' + state.batches.length + ' 天</div>' +
           (state.lastIngestHashes.length
-            ? '<button type="button" class="chip" data-undo-ingest="1" style="margin-top:6px">撤销上次传表（删掉上次新记的 ' + state.lastIngestHashes.length + ' 天）</button>'
-            : '<div class="rank-n" style="margin-top:6px">上次传表没有新记的天，没什么可撤销。</div>') +
+            ? '<button type="button" class="stab-small-btn" data-undo-ingest="1" style="margin-top:6px">撤销上次传表（删掉上次新记的 ' + state.lastIngestHashes.length + ' 天）</button>'
+            : '') +
           "</details>";
-        var head = '<div class="chip-row" style="margin-bottom:8px">' + boardOpts + "</div>" + explain + undoFold +
-          '<details style="margin-bottom:10px"><summary style="cursor:pointer">哪天到哪天是几位密码（点开看）</summary>' +
-          rangeLines + "</details>" +
-          '<details style="margin-bottom:10px"><summary style="cursor:pointer">算到哪一天：第' + (day + 1) + '天（点开选）</summary>' +
-          '<div class="stab-day-scroll"><div class="stab-day-row">' + dayBtns + "</div></div></details>";
         info.innerHTML = "<b>" + board.varKeys.length + " 位榜</b> · 第 " + (eraDays[0] + 1) + "–" +
           (eraDays[eraDays.length - 1] + 1) + " 天（共 " + eraDays.length + " 天）· 看到第 " + (day + 1) + " 天" +
           (state.stabNote ? " " + esc(state.stabNote) : "");
@@ -4254,7 +4403,7 @@ function renderLibrary(){
             var m = {}; list.forEach(function (e) { m[e.key] = e.rank; }); return m;
           });
           var cur = rankings[rankings.length - 1].slice(0, 30);
-          box.innerHTML = head + '<div class="rank-list">' + cur.map(function (e) {
+          box.innerHTML = head + trueBoardHtml(day) + '<div class="rank-list">' + cur.map(function (e) {
             // 紧凑轨迹：固定高度走势图 + 最近 7 天名次 + 最好名次，天数再多行高不变；
             // 逐日明细收进折叠区（限高滚动），点开才看
             var ranks = rankByDay.map(function (m) { return m[e.key] || null; });
@@ -4270,16 +4419,22 @@ function renderLibrary(){
             return '<div class="rank-row">' +
               '<span class="rank-top"><span class="rank-no">第 ' + e.rank + ' 名</span>' +
               '<span class="rank-rate">' + (e.rate * 100).toFixed(1) + '%</span>' +
-              '<span class="rank-n">胜率 ' + (e.rate * 100).toFixed(1) + "% · " +
+              '<span class="rank-n">' +
               (e.win === e.n ? e.n + " 只全有效" : e.n + " 只里 " + e.win + " 只有效") +
               " · 出现 " + e.trig + " 天，赢 " + e.winDays + " 天</span></span>" +
               '<span class="rank-combo" style="display:block">' + esc(sentenceFor(selMapOfKey(e.key))) + "</span>" +
               rankSparkSvg(ranks, rankings[rankings.length - 1].length) +
-              '<details class="rank-detail"><summary>每天怎么样（点开看）</summary>' +
+              '<div class="stab-row-foot"><details class="rank-detail"><summary>每天怎么样（点开看）</summary>' +
               '<div class="rank-detail-body rank-n">' + perDay.join("<br>") + "</div></details>" +
-              '<button type="button" class="chip" data-stab-key="' + esc(e.key) + '" aria-pressed="' + isPinnedSel(selMapOfKey(e.key)) + '" style="margin-top:6px">' +
-              (isPinnedSel(selMapOfKey(e.key)) ? "已定住，再点取消" : "点这里定住") + "</button></div>";
+              '<button type="button" class="stab-small-btn" data-stab-key="' + esc(e.key) + '" aria-pressed="' + isPinnedSel(selMapOfKey(e.key)) + '">' +
+              (isPinnedSel(selMapOfKey(e.key)) ? "已定住，再点取消" : "点这里定住") + "</button></div></div>";
           }).join("") + "</div>";
+          Array.prototype.forEach.call(box.querySelectorAll("[data-true-pin]"), function (btn) {
+            btn.addEventListener("click", function () {
+              var x = (state.trueBoardTop || [])[parseInt(btn.getAttribute("data-true-pin"), 10)];
+              if (x) { pinFromSel(x.slimSel, x.stats.n, x.stats.win, true); renderStability(); }
+            });
+          });
           Array.prototype.forEach.call(box.querySelectorAll("[data-stab-key]"), function (btn) {
             btn.addEventListener("click", function () {
               var key = btn.getAttribute("data-stab-key"), found = null;
