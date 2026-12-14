@@ -1229,7 +1229,7 @@ function nowISO(){ return new Date().toISOString(); }
 function fmtTime(iso){ if(!iso) return "暂无"; var d=new Date(iso); return isNaN(d.getTime())?"暂无":d.toLocaleString("zh-CN",{hour12:false}); }
 function uid(){ return Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4); }
 
-var APP_VERSION = "0.1.14";
+var APP_VERSION = "0.1.15";
 var VERSION_URL = "https://raw.githubusercontent.com/1binbinbin999-cloud/dache-app/main/version.json";
 var LS_REC = "dache.readings", LS_DEL = "dache.deleted", LS_SYNC = "dache.sync";
 var VAULT_KEY = "dache.vault", TOKEN_KEY = "dache.token";
@@ -4225,7 +4225,8 @@ function renderLibrary(){
         };
       }
       // 凑数判定与预览版一致：拿掉一位后原始分 core 下降不超过2分（TB_EPS=0.02）标凑数；
-      // 两两拿掉查互为替身；全部凑数一起拿掉差超2分时逐位放回最能救分的一位。
+      // 两两拿掉查互为替身；全部凑数一起拿掉差超2分时逐位放回最能救分的一位；
+      // 全位凑数边角走联合体检：逐组合试留最小有效组合，都不能恢复才淘汰。
       // core = 0.6*经常赢 + 0.4*幅度，幅度超额向同榜 boardMean 收缩；判定不用混排最终分。
       var TB_EPS = 0.02;
       function slimCombo(boardId, dayIdx, selMap, varKeys, boardMean) {
@@ -4246,6 +4247,32 @@ function renderLibrary(){
           }
         }
         function keepOf() { return varKeys.filter(function (k) { return !marked[k]; }); }
+        // 边角（GPT联合体检）：全位都标凑数、但全拿掉掉分超2分时，不整条淘汰，
+        // 逐个保留组合试（单留、两留…），留能恢复成绩的最小组合；都不能恢复才淘汰。
+        if (!keepOf().length) {
+          var emptyStats = subsetStats(boardId, dayIdx, selMap, [], boardMean);
+          if (emptyStats.core < orig.core - TB_EPS) {
+            var bestKeep = null, bestKeepCore = -Infinity;
+            for (var sz = 1; sz < varKeys.length && !bestKeep; sz++) {
+              var idxs = [];
+              (function choose(start) {
+                if (idxs.length === sz) {
+                  var trialKeep = idxs.map(function (i) { return varKeys[i]; });
+                  var st = subsetStats(boardId, dayIdx, selMap, trialKeep, boardMean);
+                  if (st.core >= orig.core - TB_EPS && st.core > bestKeepCore) {
+                    bestKeepCore = st.core; bestKeep = trialKeep;
+                  }
+                  return;
+                }
+                for (var i = start; i < varKeys.length; i++) { idxs.push(i); choose(i + 1); idxs.pop(); }
+              })(0);
+            }
+            if (bestKeep) {
+              marked = {};
+              varKeys.forEach(function (k) { if (bestKeep.indexOf(k) < 0) marked[k] = 1; });
+            }
+          }
+        }
         while (Object.keys(marked).length && keepOf().length) {
           var slimNow = subsetStats(boardId, dayIdx, selMap, keepOf(), boardMean);
           if (slimNow.core >= orig.core - TB_EPS) break;
