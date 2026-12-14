@@ -1184,6 +1184,19 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
         </div>
       </section>
 
+<section aria-labelledby="s6">
+        <div class="step-head">
+          <span class="step-no">四</span>
+          <div>
+            <h2 id="s6">自动组合榜单</h2>
+          </div>
+        </div>
+        <div class="card">
+          <p class="limit-info" id="stabInfo" role="status"></p>
+          <div id="stabList"></div>
+        </div>
+      </section>
+
       <section aria-labelledby="s5">
         <div class="step-head">
           <span class="step-no">五</span>
@@ -1200,18 +1213,6 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
         </div>
       </section>
 
-      <section aria-labelledby="s6">
-        <div class="step-head">
-          <span class="step-no">六</span>
-          <div>
-            <h2 id="s6">自动组合榜单</h2>
-          </div>
-        </div>
-        <div class="card">
-          <p class="limit-info" id="stabInfo" role="status"></p>
-          <div id="stabList"></div>
-        </div>
-      </section>
     </div>
   </main>
 
@@ -1228,7 +1229,7 @@ function nowISO(){ return new Date().toISOString(); }
 function fmtTime(iso){ if(!iso) return "暂无"; var d=new Date(iso); return isNaN(d.getTime())?"暂无":d.toLocaleString("zh-CN",{hour12:false}); }
 function uid(){ return Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4); }
 
-var APP_VERSION = "0.1.13";
+var APP_VERSION = "0.1.14";
 var VERSION_URL = "https://raw.githubusercontent.com/1binbinbin999-cloud/dache-app/main/version.json";
 var LS_REC = "dache.readings", LS_DEL = "dache.deleted", LS_SYNC = "dache.sync";
 var VAULT_KEY = "dache.vault", TOKEN_KEY = "dache.token";
@@ -4150,6 +4151,7 @@ function renderLibrary(){
           return b.adj - a.adj;
         });
         list.forEach(function (e, i) { e.rank = i + 1; });
+        list.boardMean = boardMean;
         return list;
       }
       // 名次走势小图：固定高度 30px，天数再多行高不变；点数抽稀到至多 160 个，
@@ -4190,7 +4192,7 @@ function renderLibrary(){
       // 基准取固定中性值0.5（经常赢中性0.5、幅度中性0.5时原始分正好0.5），不用全体候选均值：
       // 候选是各榜前30、本身偏高，拿它当基准会随榜单漂移。取消成熟度*样本折扣双重惩罚；
       // 下面3/6/8三榜公式不动。
-      function subsetStats(boardId, dayIdx, selMap, keepKeys) {
+      function subsetStats(boardId, dayIdx, selMap, keepKeys, boardMean) {
         var n = 0, win = 0, trig = 0, winDays = 0, excessSum = 0, maxDay = 0, effN = 0;
         for (var d = 0; d <= dayIdx && d < state.batches.length; d++) {
           var b = state.batches[d], bd = (b.boards || {})[boardId];
@@ -4200,7 +4202,7 @@ function renderLibrary(){
             var sm = selMapOfKey(key), ok = true;
             for (var i = 0; i < keepKeys.length; i++) {
               var k = keepKeys[i];
-              if (sm[k] !== selMap[k] && !(k === "bin" && sm[k] === "all" && sm.grp === "C")) { ok = false; break; }
+              if (sm[k] !== selMap[k]) { ok = false; break; }
             }
             if (ok) { dn += bd.combos[key][0]; dw += bd.combos[key][1]; }
           });
@@ -4212,44 +4214,56 @@ function renderLibrary(){
           if (dn > maxDay) maxDay = dn;
         }
         var avgExcess = trig ? excessSum / trig : 0;
-        var adj = n ? (n * avgExcess) / (n + 15) : 0;
+        var adj = n ? (n * avgExcess + 15 * (boardMean || 0)) / (n + 15) : 0;
         var consistency = trig ? winDays / trig : 0;
         var magnitude = Math.max(0, Math.min(1, 0.5 + adj));
         var rawScore = 0.6 * consistency + 0.4 * magnitude;
         return {
           n: n, win: win, trig: trig, winDays: winDays, maxDay: maxDay, effN: effN,
-          rate: n ? win / n : 0, avgExcess: avgExcess, rawScore: rawScore,
+          rate: n ? win / n : 0, avgExcess: avgExcess, rawScore: rawScore, core: rawScore,
           score: rawScore
         };
       }
-      function slimCombo(boardId, dayIdx, selMap, varKeys) {
-        var keep = varKeys.slice(), filler = [];
-        var cur = subsetStats(boardId, dayIdx, selMap, keep);
-        var origExcess = cur.avgExcess; // 凑数判定始终对原始完整组合，不许逐步累计漂移
-        var guard = 0;
-        while (keep.length > 1 && guard++ < 20) {
-          var best = null;
-          // 先逐位拿掉
-          keep.forEach(function (k) {
-            var trial = keep.filter(function (x) { return x !== k; });
-            var st = subsetStats(boardId, dayIdx, selMap, trial);
-            if (st.avgExcess >= origExcess - 0.01 && (!best || st.avgExcess > best.st.avgExcess))
-              best = { drop: [k], keep: trial, st: st };
-          });
-          // 逐位都不行再两两拿掉（凑数可能不止一位、互为替身）
-          if (!best && keep.length > 2) {
-            for (var i = 0; i < keep.length; i++) for (var j = i + 1; j < keep.length; j++) {
-              var trial2 = keep.filter(function (x) { return x !== keep[i] && x !== keep[j]; });
-              var st2 = subsetStats(boardId, dayIdx, selMap, trial2);
-              if (st2.avgExcess >= origExcess - 0.01 && (!best || st2.avgExcess > best.st.avgExcess))
-                best = { drop: [keep[i], keep[j]], keep: trial2, st: st2 };
-            }
+      // 凑数判定与预览版一致：拿掉一位后原始分 core 下降不超过2分（TB_EPS=0.02）标凑数；
+      // 两两拿掉查互为替身；全部凑数一起拿掉差超2分时逐位放回最能救分的一位。
+      // core = 0.6*经常赢 + 0.4*幅度，幅度超额向同榜 boardMean 收缩；判定不用混排最终分。
+      var TB_EPS = 0.02;
+      function slimCombo(boardId, dayIdx, selMap, varKeys, boardMean) {
+        var orig = subsetStats(boardId, dayIdx, selMap, varKeys, boardMean);
+        var drop1 = {}, marked = {};
+        varKeys.forEach(function (k) {
+          drop1[k] = subsetStats(boardId, dayIdx, selMap, varKeys.filter(function (x) { return x !== k; }), boardMean);
+          if (drop1[k].core >= orig.core - TB_EPS) marked[k] = 1;
+        });
+        for (var i = 0; i < varKeys.length; i++) for (var j = i + 1; j < varKeys.length; j++) {
+          var a = varKeys[i], b = varKeys[j];
+          var pair = subsetStats(boardId, dayIdx, selMap, varKeys.filter(function (x) { return x !== a && x !== b; }), boardMean);
+          var pairOk = pair.core >= orig.core - TB_EPS;
+          if (pairOk && !marked[a] && !marked[b]) { marked[a] = 1; marked[b] = 1; }
+          else if (marked[a] && marked[b] && !pairOk) {
+            // 互相替身：只标一位，保留单独拿掉时分更低的那位（平局保留靠前者）
+            delete marked[drop1[a].core <= drop1[b].core ? a : b];
           }
-          if (!best) break;
-          filler = filler.concat(best.drop);
-          keep = best.keep; cur = best.st;
         }
-        return { keep: keep, filler: filler, stats: cur };
+        function keepOf() { return varKeys.filter(function (k) { return !marked[k]; }); }
+        while (Object.keys(marked).length && keepOf().length) {
+          var slimNow = subsetStats(boardId, dayIdx, selMap, keepOf(), boardMean);
+          if (slimNow.core >= orig.core - TB_EPS) break;
+          var bestK = null, bestCore = -Infinity;
+          Object.keys(marked).forEach(function (k) {
+            var trial = varKeys.filter(function (x) { return !marked[x] || x === k; });
+            var st = subsetStats(boardId, dayIdx, selMap, trial, boardMean);
+            if (st.core > bestCore) { bestCore = st.core; bestK = k; }
+          });
+          delete marked[bestK];
+        }
+        var keep = keepOf();
+        return {
+          keep: keep,
+          filler: varKeys.filter(function (k) { return marked[k]; }),
+          stats: keep.length ? subsetStats(boardId, dayIdx, selMap, keep, boardMean) : null,
+          orig: orig
+        };
       }
       function computeTrueBoard(dayIdx) {
         var gates = { 3: [5, 12, 0], 6: [3, 7, 0], 8: [2, 4, 0.75] };
@@ -4257,16 +4271,19 @@ function renderLibrary(){
         boardsList().forEach(function (board) {
           var len = board.varKeys.length;
           var gate = gates[len] || (len <= 3 ? gates[3] : len <= 6 ? gates[6] : gates[8]);
-          rankingAt(dayIdx, board.id).slice(0, 30).forEach(function (e) {
+          var ranking = rankingAt(dayIdx, board.id);
+          ranking.slice(0, 30).forEach(function (e) {
             checked++;
             var selMap = selMapOfKey(e.key);
-            var full = subsetStats(board.id, dayIdx, selMap, board.varKeys);
+            var full = subsetStats(board.id, dayIdx, selMap, board.varKeys, ranking.boardMean);
             var why = "";
             if (e.trig < gate[0] || e.n < gate[1] || e.rate < gate[2]) why = "出现太少";
-            else if (full.n && full.maxDay / full.n >= 0.5) why = "大半挤在同一天";
+            else if (full.n && full.maxDay / full.n > 0.5) why = "大半挤在同一天";
             else if (full.avgExcess <= 0) why = "没跑赢当天平均";
             if (why) { failed++; return; }
-            var slim = slimCombo(board.id, dayIdx, selMap, board.varKeys);
+            var slim = slimCombo(board.id, dayIdx, selMap, board.varKeys, ranking.boardMean);
+            if (!slim.keep.length || slim.stats.core < slim.orig.core - 0.05 ||
+                (slim.stats.avgExcess <= 0 && slim.orig.avgExcess > 0)) { failed++; return; }
             var slimSel = {};
             VARS.forEach(function (vd) { slimSel[vd.key] = slim.keep.indexOf(vd.key) >= 0 ? selMap[vd.key] : "all"; });
             passed.push({
@@ -4385,7 +4402,7 @@ function renderLibrary(){
           return vd ? vd.name : k;
         }).join("、");
         var head = '<div class="stab-tabs">' + boardOpts + "</div>" +
-          '<details class="stab-fold"><summary>算到第' + (day + 1) + '天</summary>' +
+          '<details class="stab-fold"><summary>第' + (day + 1) + '天' + (day === eraDays[eraDays.length - 1] ? '（最新）' : '') + ' · 换一天</summary>' +
           rangeLines +
           '<div class="rank-n" style="margin-top:8px">算到哪一天：</div>' +
           '<div class="stab-day-scroll"><div class="stab-day-row">' + dayBtns + "</div></div>" +
@@ -4394,16 +4411,17 @@ function renderLibrary(){
             ? '<button type="button" class="stab-small-btn" data-undo-ingest="1" style="margin-top:6px">撤销上次传表（删掉上次新记的 ' + state.lastIngestHashes.length + ' 天）</button>'
             : '') +
           "</details>";
-        info.innerHTML = "<b>" + board.varKeys.length + " 位榜</b> · 第 " + (eraDays[0] + 1) + "–" +
-          (eraDays[eraDays.length - 1] + 1) + " 天（共 " + eraDays.length + " 天）· 看到第 " + (day + 1) + " 天" +
-          (state.stabNote ? " " + esc(state.stabNote) : "");
+        info.textContent = "";
+        var infoLine = '<p class="auto-summary"><b>' + board.varKeys.length + " 位榜</b> · 第 " + (eraDays[0] + 1) + "–" +
+          (eraDays[eraDays.length - 1] + 1) + " 天 · " + eraUpTo.length + " 天" +
+          (state.stabNote ? " · " + esc(state.stabNote) : "") + "</p>";
         {
           var rankings = eraUpTo.map(function (d) { return rankingAt(d, board.id); });
           var rankByDay = rankings.map(function (list) {
             var m = {}; list.forEach(function (e) { m[e.key] = e.rank; }); return m;
           });
           var cur = rankings[rankings.length - 1].slice(0, 30);
-          box.innerHTML = head + trueBoardHtml(day) + '<div class="rank-list">' + cur.map(function (e) {
+          box.innerHTML = trueBoardHtml(day) + head + infoLine + '<div class="rank-list">' + cur.map(function (e) {
             // 紧凑轨迹：固定高度走势图 + 最近 7 天名次 + 最好名次，天数再多行高不变；
             // 逐日明细收进折叠区（限高滚动），点开才看
             var ranks = rankByDay.map(function (m) { return m[e.key] || null; });
