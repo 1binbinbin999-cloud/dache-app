@@ -1049,7 +1049,6 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
       <h1>已内置的应用</h1>
       <p class="dim" style="margin:0">点开即用。以后认为好的应用会随新版一起进来，更新覆盖安装，记录不受影响。</p>
     </div>
-    <div id="update-banner" class="hidden" style="margin-top:16px"></div>
     <div class="appgrid">
       <button class="appcard" id="open-jiegua" type="button">
         <span class="glyph">䷀</span>
@@ -1229,8 +1228,7 @@ function nowISO(){ return new Date().toISOString(); }
 function fmtTime(iso){ if(!iso) return "暂无"; var d=new Date(iso); return isNaN(d.getTime())?"暂无":d.toLocaleString("zh-CN",{hour12:false}); }
 function uid(){ return Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4); }
 
-var APP_VERSION = "0.1.15";
-var VERSION_URL = "https://raw.githubusercontent.com/1binbinbin999-cloud/dache-app/main/version.json";
+var APP_VERSION = "0.1.16";
 var LS_REC = "dache.readings", LS_DEL = "dache.deleted", LS_SYNC = "dache.sync";
 var VAULT_KEY = "dache.vault", TOKEN_KEY = "dache.token";
 var sessionMasterKey = null; // 内存里的主密钥（32 字节 Uint8Array）；未解锁时为空
@@ -1374,7 +1372,6 @@ function enterApp(){
   setTopbarH();
   if (window.requestAnimationFrame) requestAnimationFrame(setTopbarH);
   showView("home");
-  checkUpdate(true);
   renderSyncMini();
 }
 $("setup-submit").addEventListener("click", async function(){
@@ -1484,29 +1481,6 @@ $("open-lab").addEventListener("click", function(){ showView("lab"); });
 $("lab-back").addEventListener("click", function(){ showView("home"); });
 $("nav-jiegua").addEventListener("click", function(){ showView("jiegua"); initJieGua(); });
 $("nav-lab").addEventListener("click", function(){ showView("lab"); });
-
-/* ================= 更新检查（只提示） ================= */
-function cmpVer(a,b){ var pa=String(a).split(".").map(Number), pb=String(b).split(".").map(Number); for(var i=0;i<3;i++){ if((pa[i]||0)!==(pb[i]||0)) return (pa[i]||0)-(pb[i]||0); } return 0; }
-async function checkUpdate(silent){
-  var banner = $("update-banner");
-  // 原生壳（安卓 / Windows）存在时更新由原生壳负责，网页版不重复提示。
-  if (window.DacheNative || window.DacheWindows){ banner.classList.add("hidden"); return; }
-  try{
-    var res = await fetch(VERSION_URL, {cache:"no-store"});
-    if (!res.ok) throw new Error("HTTP "+res.status);
-    var data = await res.json();
-    var latest = data.version || data.latest || "";
-    if (!latest) throw new Error("清单里没有版本号");
-    if (cmpVer(latest, APP_VERSION) > 0){
-      banner.className = "notice";
-      banner.innerHTML = "<b>有新版 v"+esc(latest)+"</b>：请到 <a href=\"https://github.com/1binbinbin999-cloud/dache-app/releases\" target=\"_blank\" rel=\"noopener\">GitHub Releases</a> 下载新安装包覆盖安装，记录不受影响。";
-    } else {
-      banner.classList.add("hidden");
-    }
-  }catch(e){
-    banner.classList.add("hidden");
-  }
-}
 
 /* ================= 同步配置 ================= */
 function syncCfg(){
@@ -4192,19 +4166,14 @@ function renderLibrary(){
       // 基准取固定中性值0.5（经常赢中性0.5、幅度中性0.5时原始分正好0.5），不用全体候选均值：
       // 候选是各榜前30、本身偏高，拿它当基准会随榜单漂移。取消成熟度*样本折扣双重惩罚；
       // 下面3/6/8三榜公式不动。
-      function subsetStats(boardId, dayIdx, selMap, keepKeys, boardMean) {
+      function statsBy(boardId, dayIdx, boardMean, matchFn) {
         var n = 0, win = 0, trig = 0, winDays = 0, excessSum = 0, maxDay = 0, effN = 0;
         for (var d = 0; d <= dayIdx && d < state.batches.length; d++) {
           var b = state.batches[d], bd = (b.boards || {})[boardId];
           if (!bd) continue;
           var dn = 0, dw = 0;
           Object.keys(bd.combos).forEach(function (key) {
-            var sm = selMapOfKey(key), ok = true;
-            for (var i = 0; i < keepKeys.length; i++) {
-              var k = keepKeys[i];
-              if (sm[k] !== selMap[k]) { ok = false; break; }
-            }
-            if (ok) { dn += bd.combos[key][0]; dw += bd.combos[key][1]; }
+            if (matchFn(selMapOfKey(key))) { dn += bd.combos[key][0]; dw += bd.combos[key][1]; }
           });
           if (!dn) continue;
           var baseRate = b.base && b.base[0] ? b.base[1] / b.base[0] : 0;
@@ -4224,23 +4193,66 @@ function renderLibrary(){
           score: rawScore
         };
       }
-      // 凑数判定与预览版一致：拿掉一位后原始分 core 下降不超过2分（TB_EPS=0.02）标凑数；
-      // 两两拿掉查互为替身；全部凑数一起拿掉差超2分时逐位放回最能救分的一位；
-      // 全位凑数边角走联合体检：逐组合试留最小有效组合，都不能恢复才淘汰。
+      function subsetStats(boardId, dayIdx, selMap, keepKeys, boardMean) {
+        return statsBy(boardId, dayIdx, boardMean, function (sm) {
+          for (var i = 0; i < keepKeys.length; i++)
+            if (sm[keepKeys[i]] !== selMap[keepKeys[i]]) return false;
+          return true;
+        });
+      }
+      // 凑数判定三查（与预览版一致）：拿掉一位 core 下降不超过2分（TB_EPS=0.02）、
+      // 换成其它细档不差超2分、单看非本档不差超2分，三样都过才标凑数；
+      // 换档或非本档明显更差说明它在挡差的，不标。样本太少不标：
+      // 非本档合看须达本榜门槛，且至少一个换档细档达门槛作证（未达门槛的细档
+      // 不单独作证、仍算进非本档合看；C组带区间等结构上没票的组合不作证）。
+      // 两两拿掉查互为替身（一起标同样过三查）；全位凑数边角走联合体检：
+      // 逐组合试留最小有效组合，都不能恢复才淘汰。
       // core = 0.6*经常赢 + 0.4*幅度，幅度超额向同榜 boardMean 收缩；判定不用混排最终分。
       var TB_EPS = 0.02;
       function slimCombo(boardId, dayIdx, selMap, varKeys, boardMean) {
         var orig = subsetStats(boardId, dayIdx, selMap, varKeys, boardMean);
         var drop1 = {}, marked = {};
+        var gate = varKeys.length <= 3 ? [5, 12] : varKeys.length <= 6 ? [3, 7] : [2, 4];
+        var threeCache = {};
+        function threeCheck(k) {
+          if (k in threeCache) return threeCache[k];
+          var vd = VARS.filter(function (v) { return v.key === k; })[0];
+          var others = vd ? fineOpts(vd).filter(function (o) { return o.v !== selMap[k]; }) : [];
+          var witness = false, ok = true;
+          others.forEach(function (o) {
+            var st = statsBy(boardId, dayIdx, boardMean, function (sm) {
+              if (sm[k] !== o.v) return false;
+              for (var i = 0; i < varKeys.length; i++)
+                if (varKeys[i] !== k && sm[varKeys[i]] !== selMap[varKeys[i]]) return false;
+              return true;
+            });
+            if (st.trig >= gate[0] && st.n >= gate[1]) {
+              witness = true;
+              if (st.core < orig.core - TB_EPS) ok = false;
+            }
+          });
+          if (ok) {
+            var non = statsBy(boardId, dayIdx, boardMean, function (sm) {
+              if (sm[k] === selMap[k] || sm[k] === "all") return false;
+              for (var i = 0; i < varKeys.length; i++)
+                if (varKeys[i] !== k && sm[varKeys[i]] !== selMap[varKeys[i]]) return false;
+              return true;
+            });
+            if (!witness || non.trig < gate[0] || non.n < gate[1] ||
+                non.core < orig.core - TB_EPS) ok = false;
+          }
+          threeCache[k] = ok;
+          return ok;
+        }
         varKeys.forEach(function (k) {
           drop1[k] = subsetStats(boardId, dayIdx, selMap, varKeys.filter(function (x) { return x !== k; }), boardMean);
-          if (drop1[k].core >= orig.core - TB_EPS) marked[k] = 1;
+          if (drop1[k].core >= orig.core - TB_EPS && threeCheck(k)) marked[k] = 1;
         });
         for (var i = 0; i < varKeys.length; i++) for (var j = i + 1; j < varKeys.length; j++) {
           var a = varKeys[i], b = varKeys[j];
           var pair = subsetStats(boardId, dayIdx, selMap, varKeys.filter(function (x) { return x !== a && x !== b; }), boardMean);
           var pairOk = pair.core >= orig.core - TB_EPS;
-          if (pairOk && !marked[a] && !marked[b]) { marked[a] = 1; marked[b] = 1; }
+          if (pairOk && !marked[a] && !marked[b] && threeCheck(a) && threeCheck(b)) { marked[a] = 1; marked[b] = 1; }
           else if (marked[a] && marked[b] && !pairOk) {
             // 互相替身：只标一位，保留单独拿掉时分更低的那位（平局保留靠前者）
             delete marked[drop1[a].core <= drop1[b].core ? a : b];

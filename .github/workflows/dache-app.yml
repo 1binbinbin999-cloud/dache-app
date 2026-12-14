@@ -1,7 +1,7 @@
-# 大车 APP 打包：Android APK，v0.1.15（只做安卓；Windows 版这次不构建、不发版）
+# 大车 APP 打包：Android APK，v0.1.16（只做安卓；Windows 版这次不构建、不发版）
 # 触发：android/、web/、windows/ 或本文件有推送时跑；也可手动跑（Actions 页 workflow_dispatch）。
-# 注意：版本号 v0.1.15 在本文件里写死（release job 的 tag_name 与文件名）。
-# 下一版发版时，把 v0.1.15 / dache-0.1.15.* / versionCode 一起改掉。
+# 注意：版本号 v0.1.16 在本文件里写死（release job 的 tag_name 与文件名）。
+# 下一版发版时，把 v0.1.16 / dache-0.1.16.* / versionCode 一起改掉。
 name: dache-app
 
 on:
@@ -52,12 +52,12 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease --stacktrace
       - name: Stage APK
-        run: cp android/app/build/outputs/apk/release/app-release.apk dache-0.1.15.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk dache-0.1.16.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: dache-0.1.15.apk
-          path: dache-0.1.15.apk
+          name: dache-0.1.16.apk
+          path: dache-0.1.16.apk
           if-no-files-found: error
 
   release:
@@ -69,14 +69,14 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           path: dist
-      - name: Create Release v0.1.15
+      - name: Create Release v0.1.16
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.15
-          name: 大车 v0.1.15
+          tag_name: v0.1.16
+          name: 大车 v0.1.16
           body: |
-            大车 v0.1.15（安卓）：实验室体检真榜上线：三榜各前30逐位、两两拿掉查凑数（判定对原始完整组合），瘦身成真密码跨榜混排真前10、没过不凑数；自动榜3/6/8位分榜（开盘只作对照不进榜）、经常赢优先（次数6幅度4）、每榜前30、传表自动切天去重、定住本机保存、再点取消、传新表清空定住、撤销上次传表；实验室配色换新（深灰黑底、古铜金重点、九位身份色，选中与标签对比度已按审查意见修正）。
+            大车 v0.1.16（安卓）：凑数判定改三查（拿掉、换档、非本档都查，差超2分不标凑数，样本太少不标）；去掉更新提醒横幅与联网查版本（更新自行去 GitHub 找，顶栏版本号保留）；体检边角试组合留最小有效组合。
             首次打开需设置密码（至少 8 位）与恢复码（由你自己定）；以后每次进入都要输密码；同步需在首次设置里粘贴 dache-sync 令牌（可跳过）。
             安装：下载 APK 安装（需允许安装未知来源应用）；已装旧版的直接覆盖安装，记录不丢。
           files: |
-            dist/dache-0.1.15.apk/dache-0.1.15.apk
+            dist/dache-0.1.16.apk/dache-0.1.16.apk
