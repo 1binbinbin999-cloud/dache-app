@@ -7,7 +7,7 @@
 <!-- CSP：内联脚本/样式仍放行（本应用 5 段脚本里 4 段是内联的），只禁插件、限制 base、限制资源来源。导入备份的 XSS 主防线是 esc + 字段校验。 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'unsafe-inline' 'self' https:; style-src 'unsafe-inline' 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; connect-src 'self' https: data:;" />
 <link rel="icon" href="data:," />
-<title>大车</title>
+<title>实时汇率</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -49,6 +49,11 @@ h1,h2,h3,.serif{font-family:var(--serif);color:#F1E8D5}
 details>summary{cursor:pointer;font-weight:700;padding:.4rem 0}
 .hidden{display:none !important}
 .linkbtn{background:none;border:none;color:var(--accent);font-weight:600;padding:.3rem 0;min-height:2rem;text-decoration:underline;text-underline-offset:3px}
+
+/* ===== 同步密码弹窗（点「立即同步」时才出现，首屏不出现） ===== */
+.sync-auth-overlay{position:fixed;inset:0;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:16px;z-index:60}
+.sync-auth-box{width:min(26rem,100%);max-height:92dvh;overflow:auto}
+.sync-auth-box .card{margin:0}
 
 /* ===== 汇率卡 · 五列静态 + 换算常驻（GPT 第三版） ===== */
 .fx-card { padding: 7px 10px !important; margin: 0; background: #202321; border: 1px solid #3A403A; border-radius: 9px; box-shadow: none; display: flex; flex-direction: column; gap: 3px; }
@@ -1919,13 +1924,11 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
 </head>
 <body>
 
-<!-- ================= 主界面（未解锁前保持隐藏） ================= -->
-<!-- ================= 密码门（正式版）：未解锁时只显示本屏，#shell 保持隐藏 ================= -->
-<div id="lock-screen" class="wrap hidden">
-  <div style="max-width:28rem;margin:48px auto 0">
-    <h1 class="serif" style="text-align:center">大车</h1>
-    <p class="dim small" style="text-align:center">每次进入都要输密码。密码与恢复码只用来在本机派生密钥，不会上传，也不会以明文存下来。</p>
-    <section class="card fx-card" id="fx-card" aria-label="实时汇率" style="margin-bottom:12px">
+<!-- ================= 主界面（进入前保持隐藏） ================= -->
+<!-- ================= 首屏：实时汇率（原版样式，垂直居中） ================= -->
+<div id="lock-screen" class="wrap" style="min-height:100dvh;display:flex;align-items:center;justify-content:center">
+  <div style="width:100%;max-width:28rem;margin:0 auto">
+    <section class="card fx-card" id="fx-card" aria-label="实时汇率">
       <div class="fx-topline">
         <b class="serif fx-title">实时汇率</b>
         <span id="fx-state" class="tag">加载中</span>
@@ -1950,14 +1953,19 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
       </div>
       <p id="fx-meta" class="fx-meta small dim"></p>
     </section>
+  </div>
+</div>
 
+<!-- ================= 同步密码弹窗：点「立即同步」时才出现 ================= -->
+<div id="sync-auth" class="sync-auth-overlay hidden" role="dialog" aria-modal="true">
+  <div class="sync-auth-box">
     <!-- 首次设置 -->
     <div id="lock-setup" class="card hidden">
       <h2 style="margin-top:0">首次设置</h2>
-      <p class="small dim">设一个进入密码和一个恢复码（都由你自己定，忘密码时用恢复码重置）。也可以现在粘贴 GitHub 同步令牌，不贴也可以，同步保持关闭，以后在首页同步卡片里再设。</p>
-      <label class="flabel" for="setup-pwd1">进入密码</label>
+      <p class="small dim">设一个同步密码和一个恢复码（都由你自己定，忘密码时用恢复码重置）。密码只在点同步时用，用来解开云端记录。也可以现在粘贴 GitHub 同步令牌，不贴也可以，同步保持关闭，以后在首页同步卡片里再设。</p>
+      <label class="flabel" for="setup-pwd1">同步密码</label>
       <input id="setup-pwd1" type="password" autocomplete="new-password" />
-      <label class="flabel" for="setup-pwd2" style="margin-top:10px">再输一次进入密码</label>
+      <label class="flabel" for="setup-pwd2" style="margin-top:10px">再输一次同步密码</label>
       <input id="setup-pwd2" type="password" autocomplete="new-password" />
       <label class="flabel" for="setup-rec1" style="margin-top:10px">恢复码</label>
       <input id="setup-rec1" type="password" autocomplete="new-password" />
@@ -1966,38 +1974,40 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
       <label class="flabel" for="setup-token" style="margin-top:10px">GitHub 同步令牌（可跳过）</label>
       <input id="setup-token" type="password" autocomplete="off" placeholder="可留空，跳过则不同步" />
       <p class="err" id="setup-err"></p>
-      <button class="btn primary" id="setup-submit" type="button" style="width:100%">设好，进入大车</button>
+      <button class="btn primary" id="setup-submit" type="button" style="width:100%">设好，开始同步</button>
       <p style="margin:12px 0 0;text-align:center"><button class="linkbtn" id="setup-recover" type="button">已在别的设备上设置过？从云端恢复保险库</button></p>
+      <p style="margin:4px 0 0;text-align:center"><button class="linkbtn sync-auth-cancel" type="button">取消</button></p>
     </div>
     <!-- 锁屏解锁 -->
     <div id="lock-unlock" class="card hidden">
-      <h2 style="margin-top:0">输入密码进入</h2>
-      <label class="flabel" for="unlock-pwd">进入密码</label>
+      <h2 style="margin-top:0">输入密码同步</h2>
+      <label class="flabel" for="unlock-pwd">同步密码</label>
       <input id="unlock-pwd" type="password" autocomplete="current-password" />
       <p class="err" id="unlock-err"></p>
-      <button class="btn primary" id="unlock-submit" type="button" style="width:100%">解锁进入</button>
+      <div style="display:flex;gap:8px"><button class="btn sync-auth-cancel" type="button" style="flex:1">取消</button><button class="btn primary" id="unlock-submit" type="button" style="flex:2">确定</button></div>
       <p style="margin:12px 0 0;text-align:center"><button class="linkbtn" id="unlock-forgot" type="button">忘记密码？用恢复码重置</button></p>
     </div>
     <!-- 恢复码重置 -->
     <div id="lock-reset" class="card hidden">
       <h2 style="margin-top:0">用恢复码重置密码</h2>
-      <p class="small dim">恢复码正确就能重设进入密码，记录与同步不受影响。恢复码本身不变。</p>
+      <p class="small dim">恢复码正确就能重设同步密码，记录与同步不受影响。恢复码本身不变。</p>
       <label class="flabel" for="reset-rec">恢复码</label>
       <input id="reset-rec" type="password" autocomplete="off" />
-      <label class="flabel" for="reset-pwd1" style="margin-top:10px">新进入密码</label>
+      <label class="flabel" for="reset-pwd1" style="margin-top:10px">新同步密码</label>
       <input id="reset-pwd1" type="password" autocomplete="new-password" />
-      <label class="flabel" for="reset-pwd2" style="margin-top:10px">再输一次新密码</label>
+      <label class="flabel" for="reset-pwd2" style="margin-top:10px">再输一次新同步密码</label>
       <input id="reset-pwd2" type="password" autocomplete="new-password" />
       <p class="err" id="reset-err"></p>
-      <button class="btn primary" id="reset-submit" type="button" style="width:100%">重置密码并进入</button>
-      <p style="margin:12px 0 0;text-align:center"><button class="linkbtn" id="reset-back" type="button">返回输密码</button></p>
+      <button class="btn primary" id="reset-submit" type="button" style="width:100%">重置密码并同步</button>
+      <p style="margin:12px 0 0;text-align:center"><button class="linkbtn" id="reset-back" type="button">返回输密码</button>　<button class="linkbtn sync-auth-cancel" type="button">取消</button></p>
     </div>
     <!-- 存储异常：安全存储不可用或保险库损坏，绝不能进首次设置（会覆盖主密钥、丢云端数据） -->
     <div id="lock-storage-error" class="card hidden">
-      <h2 style="margin-top:0">存储异常，进不去</h2>
+      <h2 style="margin-top:0">存储异常，同步不了</h2>
       <p class="small dim" id="lock-storage-err">安全存储不可用。</p>
       <p class="small dim">不要重新设置密码——重新设置会生成一把新钥匙，云端旧数据就永远解不开了。先试试：重启应用；检查系统锁屏是否被改过；如果刚从备份还原，可能是系统密钥库对不上。恢复后点下面重试。</p>
       <button class="btn primary" id="storage-retry" type="button" style="width:100%">重试</button>
+      <p style="margin:12px 0 0;text-align:center"><button class="linkbtn sync-auth-cancel" type="button">关闭</button></p>
     </div>
   </div>
 </div>
@@ -2180,7 +2190,7 @@ function nowISO(){ return new Date().toISOString(); }
 function fmtTime(iso){ if(!iso) return "暂无"; var d=new Date(iso); return isNaN(d.getTime())?"暂无":d.toLocaleString("zh-CN",{hour12:false}); }
 function uid(){ return Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4); }
 
-var APP_VERSION = "0.1.17";
+var APP_VERSION = "0.1.18";
 var LS_REC = "dache.readings", LS_DEL = "dache.deleted", LS_SYNC = "dache.sync";
 var VAULT_KEY = "dache.vault", TOKEN_KEY = "dache.token";
 var sessionMasterKey = null; // 内存里的主密钥（32 字节 Uint8Array）；未解锁时为空
@@ -2288,17 +2298,27 @@ async function saveVault(v){
 }
 function clearSecretInputs(){ ["setup-pwd1","setup-pwd2","setup-rec1","setup-rec2","setup-token","unlock-pwd","reset-rec","reset-pwd1","reset-pwd2"].forEach(function(id){ var el=$(id); if(el) el.value=""; }); }
 
-/* ================= 密码门 ================= */
-function showLockPanel(which){
-  $("lock-screen").classList.remove("hidden");
-  $("shell").classList.add("hidden");
+/* ================= 入口与同步密码 =================
+   首屏只有实时汇率；保险库在后台加载，不阻塞首屏，存储异常也不挡入口，
+   只在点同步时报错，绝不覆盖保险库。密码只在点「立即同步」时输。 */
+var vaultState = "loading"; // loading / ok / none / error
+var vaultErrorMsg = "";
+var bootGatePromise = null;
+function showSyncPanel(which){
+  $("sync-auth").classList.remove("hidden");
   ["lock-setup","lock-unlock","lock-reset","lock-storage-error"].forEach(function(id){ $(id).classList.toggle("hidden", id !== which); });
+  var first = $(which).querySelector("input");
+  if (first) setTimeout(function(){ first.focus(); }, 50);
+}
+function hideSyncAuth(){
+  $("sync-auth").classList.add("hidden");
+  clearSecretInputs();
 }
 async function bootGate(){
   var r = await loadVault();
-  if (r.status === "ok"){ currentVault = r.vault; showLockPanel("lock-unlock"); return; }
-  if (r.status === "error"){ $("lock-storage-err").textContent = r.message; showLockPanel("lock-storage-error"); return; }
-  // 本机没有保险库：试试从云端恢复（新设备 / 重装后，令牌已在本机时）；8 秒超时，超时走首次设置
+  if (r.status === "ok"){ currentVault = r.vault; vaultState = "ok"; return; }
+  if (r.status === "error"){ vaultState = "error"; vaultErrorMsg = r.message; return; }
+  // 本机没有保险库：试试从云端恢复（新设备 / 重装后，令牌已在本机时）；8 秒超时就先记为没有
   var token = null;
   try{ token = await SecureStore.get(TOKEN_KEY); }catch(e){ token = null; }
   if (token){
@@ -2310,14 +2330,59 @@ async function bootGate(){
       if (cv.vault){
         await saveVault(cv.vault);
         currentVault = cv.vault;
-        showLockPanel("lock-unlock");
+        vaultState = "ok";
         return;
       }
-    }catch(e){ /* 云端恢复失败或超时，走首次设置 */ }
+    }catch(e){ /* 云端恢复失败或超时，先记为没有，点同步时再试 */ }
   }
-  showLockPanel("lock-setup");
+  vaultState = "none";
 }
-$("storage-retry").addEventListener("click", function(){ bootGate(); });
+/* 点同步前确保保险库就绪：本机有就用本机的；没有就凭令牌拉云端的；
+   云端也没有才走首次设置；存储异常只报错，绝不进首次设置覆盖。 */
+async function ensureVault(){
+  if (currentVault){ vaultState = "ok"; return; }
+  if (bootGatePromise) await bootGatePromise;
+  if (currentVault) return;
+  var r = await loadVault();
+  if (r.status === "ok"){ currentVault = r.vault; vaultState = "ok"; return; }
+  if (r.status === "error"){ vaultState = "error"; vaultErrorMsg = r.message; return; }
+  var token = null;
+  try{ token = await SecureStore.get(TOKEN_KEY); }catch(e){ token = null; }
+  if (token){
+    try{
+      var cfg = syncCfg();
+      var headers = {Accept:"application/vnd.github+json", Authorization:"Bearer "+token};
+      var cv = await fetchCloudVault(headers, cfg);
+      if (cv.vault){
+        await saveVault(cv.vault);
+        currentVault = cv.vault;
+        vaultState = "ok";
+        return;
+      }
+    }catch(e){ /* 拉不到云端保险库，走首次设置面板，里面还能手动恢复 */ }
+  }
+  vaultState = "none";
+}
+async function openSyncAuth(){
+  await ensureVault();
+  if (vaultState === "error"){
+    $("lock-storage-err").textContent = vaultErrorMsg;
+    showSyncPanel("lock-storage-error");
+  } else if (currentVault){
+    showSyncPanel("lock-unlock");
+  } else {
+    showSyncPanel("lock-setup");
+  }
+}
+$("storage-retry").addEventListener("click", async function(){
+  vaultState = "loading";
+  bootGatePromise = bootGate();
+  await bootGatePromise;
+  openSyncAuth();
+});
+document.querySelectorAll(".sync-auth-cancel").forEach(function(b){
+  b.addEventListener("click", hideSyncAuth);
+});
 function enterApp(){
   $("lock-screen").classList.add("hidden");
   $("shell").classList.remove("hidden");
@@ -2331,11 +2396,11 @@ $("setup-submit").addEventListener("click", async function(){
   var pwd1=$("setup-pwd1").value, pwd2=$("setup-pwd2").value;
   var rec1=$("setup-rec1").value, rec2=$("setup-rec2").value;
   var token=$("setup-token").value.trim();
-  if (!pwd1 || pwd1.length < 8){ err.textContent = "进入密码至少 8 位。"; return; }
-  if (pwd1 !== pwd2){ err.textContent = "两次输入的进入密码不一致。"; return; }
+  if (!pwd1 || pwd1.length < 8){ err.textContent = "同步密码至少 8 位。"; return; }
+  if (pwd1 !== pwd2){ err.textContent = "两次输入的同步密码不一致。"; return; }
   if (!rec1){ err.textContent = "先输入恢复码（恢复码由你自己定，忘密码时用它重置）。"; return; }
   if (rec1 !== rec2){ err.textContent = "两次输入的恢复码不一致。"; return; }
-  if (pwd1 === rec1){ err.textContent = "恢复码不要和进入密码设成一样。"; return; }
+  if (pwd1 === rec1){ err.textContent = "恢复码不要和同步密码设成一样。"; return; }
   var btn = $("setup-submit"); btn.disabled = true; btn.textContent = "正在生成保险库…";
   try{
     var master = randBytes(32);
@@ -2352,10 +2417,10 @@ $("setup-submit").addEventListener("click", async function(){
     // 令牌没存上不阻塞进应用（进去后在首页同步卡片里再设）
     if (token){ try{ await SecureStore.set(TOKEN_KEY, token); }catch(e){} }
     sessionMasterKey = master;
-    clearSecretInputs();
-    enterApp();
+    hideSyncAuth();
+    runSync(true);
   }catch(e){ err.textContent = "设置失败：" + e.message + "，再试一次。"; }
-  finally{ btn.disabled = false; btn.textContent = "设好，进入大车"; }
+  finally{ btn.disabled = false; btn.textContent = "设好，开始同步"; }
 });
 // 新设备：已在别的设备上设置过，粘贴令牌后从云端拉保险库，用同一个密码解锁（不生成新钥匙）
 $("setup-recover").addEventListener("click", async function(){
@@ -2371,8 +2436,9 @@ $("setup-recover").addEventListener("click", async function(){
     if (!cv.vault){ err.textContent = "云端没有保险库（这台设备可能是第一台，直接在上面设置密码即可）。"; return; }
     await saveVault(cv.vault);
     currentVault = cv.vault;
+    vaultState = "ok";
     clearSecretInputs();
-    showLockPanel("lock-unlock");
+    showSyncPanel("lock-unlock");
   }catch(e){ err.textContent = "恢复失败：" + e.message; }
   finally{ btn.disabled = false; btn.textContent = "已在别的设备上设置过？从云端恢复保险库"; }
 });
@@ -2386,14 +2452,14 @@ $("unlock-submit").addEventListener("click", async function(){
     var master = await unwrapWithKey(pwdKey, currentVault.wrapPwd);
     if (!(await checkMaster(master))) throw new Error("check 不匹配");
     sessionMasterKey = master;
-    clearSecretInputs();
-    enterApp();
+    hideSyncAuth();
+    runSync(true);
   }catch(e){ err.textContent = "密码不对，请再试一次。"; }
-  finally{ btn.disabled = false; btn.textContent = "解锁进入"; }
+  finally{ btn.disabled = false; btn.textContent = "确定"; }
 });
 $("unlock-pwd").addEventListener("keydown", function(e){ if (e.key === "Enter") $("unlock-submit").click(); });
-$("unlock-forgot").addEventListener("click", function(){ showLockPanel("lock-reset"); });
-$("reset-back").addEventListener("click", function(){ showLockPanel("lock-unlock"); });
+$("unlock-forgot").addEventListener("click", function(){ showSyncPanel("lock-reset"); });
+$("reset-back").addEventListener("click", function(){ showSyncPanel("lock-unlock"); });
 $("reset-submit").addEventListener("click", async function(){
   var err = $("reset-err"); err.textContent = "";
   var rec = $("reset-rec").value, pwd1 = $("reset-pwd1").value, pwd2 = $("reset-pwd2").value;
@@ -2413,12 +2479,12 @@ $("reset-submit").addEventListener("click", async function(){
     var vault = {v:2, iter:VAULT_ITER_V2, at:Date.now(), saltPwd:saltPwd, saltRec:currentVault.saltRec, wrapPwd:wrapPwd, wrapRec:currentVault.wrapRec, check:currentVault.check};
     await saveVault(vault);
     sessionMasterKey = master;
-    clearSecretInputs();
-    enterApp();
+    hideSyncAuth();
+    runSync(true);
   }catch(e){ err.textContent = "恢复码不对，请再试一次。"; }
-  finally{ btn.disabled = false; btn.textContent = "重置密码并进入"; }
+  finally{ btn.disabled = false; btn.textContent = "重置密码并同步"; }
 });
-bootGate();
+bootGatePromise = bootGate();
 
 /* ================= 视图切换 ================= */
 function showView(v){
@@ -2451,7 +2517,7 @@ async function renderSyncMini(){
     + '<span class="tag">' + (hasToken ? '已设置令牌' : '未设置令牌') + '</span>'
     + '<span class="small dim">' + esc(cfg.owner) + '/' + esc(cfg.repo) + '</span>'
     + '</div>'
-    + '<p class="small dim" id="sync-status" style="margin:8px 0 0">' + (hasToken ? '已就绪，点“立即同步”开始同步。' : '未设置同步令牌，记录只存本机。点“设置令牌”粘贴 GitHub 令牌后即可同步。') + '</p>'
+    + '<p class="small dim" id="sync-status" style="margin:8px 0 0">' + (hasToken ? (sessionMasterKey ? '已解锁，点“立即同步”开始同步。' : '点“立即同步”，输密码后开始同步。') : '未设置同步令牌，记录只存本机。点“设置令牌”粘贴 GitHub 令牌后即可同步。') + '</p>'
     + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">'
     + '<button class="btn primary small" id="sync-now" type="button">立即同步</button>'
     + '<button class="btn small" id="sync-token-btn" type="button">设置令牌</button>'
@@ -2466,7 +2532,7 @@ async function renderSyncMini(){
     + '<p class="small dim" style="margin:8px 0 0">令牌只用来读写私有仓库 ' + esc(cfg.owner) + '/' + esc(cfg.repo) + ' 里的加密文件。</p>'
     + '</div>'
     + '</div>';
-  $("sync-now").addEventListener("click", function(){ runSync(true); });
+  $("sync-now").addEventListener("click", function(){ if (sessionMasterKey) runSync(true); else openSyncAuth(); });
   $("sync-token-btn").addEventListener("click", function(){
     $("sync-token-form").classList.toggle("hidden");
     var inp = $("sync-token-input"); if (inp && !$("sync-token-form").classList.contains("hidden")) inp.focus();
@@ -2578,7 +2644,7 @@ async function syncVault(headers, cfg){
     // 改密码不换主密钥（只重包），全新设置才换主密钥；校验一下内存里的主密钥还对不对
     var ok = false;
     try{ ok = sessionMasterKey ? await checkMaster(sessionMasterKey) : false; }catch(e){ ok = false; }
-    if (!ok) return {changed:true, needRelock:true, message:"已采用云端保险库（另一台设备改过设置），请用最新密码重新解锁。"};
+    if (!ok) return {changed:true, needRelock:true, message:"已采用云端保险库（另一台设备改过设置），请输最新密码再同步。"};
     return {changed:true, needRelock:false, message:"已采用云端保险库（另一台设备改过密码）。"};
   }
   // 本机更新 → 上传本机保险库
@@ -2618,7 +2684,7 @@ async function runSync(manual){
   var st = $("sync-status");
   var cfg = syncCfg();
   if (!cfg.owner){ return; }
-  if (!sessionMasterKey){ if (st) st.textContent = "未解锁，无法同步。"; return; }
+  if (!sessionMasterKey){ if (st) st.textContent = "点「立即同步」并输入密码后才能同步。"; return; }
   var token = null;
   try{ token = await SecureStore.get(TOKEN_KEY); }catch(e){ if (st) st.textContent = "同步失败：安全存储不可用。"; return; }
   if (!token){ if (st) st.textContent = "未设置同步令牌：点“设置令牌”粘贴 GitHub 令牌后即可同步，记录先只存本机。"; return; }
@@ -2634,7 +2700,7 @@ async function runSync(manual){
     if (sv && sv.needRelock){
       sessionMasterKey = null;
       if (st) st.textContent = sv.message;
-      showLockPanel("lock-unlock");
+      openSyncAuth();
       return;
     }
     if (sv && sv.message && st) st.textContent = sv.message;
@@ -2695,12 +2761,15 @@ function fxNum(n, dec){ return Number(n).toLocaleString("zh-CN", {minimumFractio
 function fxRender(){
   var body = $("fx-body"), state = $("fx-state"), meta = $("fx-meta");
   if (!fxData || !fxData.rates){
+    body.innerHTML = FX_CURS.map(function(c){
+      return '<div class="fx-row" data-code="'+c.code+'"><span class="fx-name">'+esc(c.name)+'</span>'
+        + '<span class="fx-code">'+c.code+'</span>'
+        + '<span class="fx-val"><b>—</b>'+(c.unit > 1 ? '<span class="dim">/'+c.unit+'</span>' : '')+'</span></div>';
+    }).join("");
     if (fxLoading){
-      body.innerHTML = '<p class="dim" style="margin:8px 0 0">加载中…</p>';
       state.textContent = "加载中";
       meta.textContent = "正在拉取汇率，请稍候。";
     } else {
-      body.innerHTML = '<p class="dim" style="margin:8px 0 0">暂无数据</p>';
       state.textContent = "暂无数据";
       meta.textContent = "暂时拉不到汇率，也没有上次的缓存。点「刷新」再试。";
     }
@@ -2710,7 +2779,7 @@ function fxRender(){
       var r = fxData.rates[c.code];
       if (!(r > 0)) return;
       var cny = c.unit / r;
-      html += '<div class="fx-row"><span class="fx-name">'+esc(c.name)+'</span>'
+      html += '<div class="fx-row" data-code="'+c.code+'"><span class="fx-name">'+esc(c.name)+'</span>'
         + '<span class="fx-code">'+esc(c.code)+'</span>'
         + '<span class="fx-val"><b>'+fxNum(cny,4)+'</b>'+(c.unit > 1 ? '<span class="dim">/'+c.unit+'</span>' : '')+'</span></div>';
     });
@@ -2798,6 +2867,22 @@ async function fxLoad(){
   var cached = lsGet(LS_FX);
   if (cached && cached.rates){ fxData = cached; fxFromCache = true; }
   $("fx-refresh").addEventListener("click", fxLoad);
+  var lastJpyTap = 0;
+  $("fx-body").addEventListener("click", function(e){
+    var row = e.target.closest ? e.target.closest(".fx-row") : null;
+    if (!row) return;
+    var code = row.getAttribute("data-code");
+    if (!code) return;
+    $("fx-cur").value = code;
+    fxConvert();
+    if (code === "JPY"){
+      var now = Date.now();
+      if (now - lastJpyTap <= 600){ lastJpyTap = 0; enterApp(); return; }
+      lastJpyTap = now;
+    } else {
+      lastJpyTap = 0;
+    }
+  });
   $("fx-amt").addEventListener("input", fxConvert);
   $("fx-cur").addEventListener("change", fxConvert);
   $("fx-dir").addEventListener("click", function(){
@@ -3238,41 +3323,146 @@ function stageCard(hex, stage, state, moving){
     + (t.guaci?'<p class="dim small" style="margin:2px 0">白话：'+esc(t.guaci)+'</p>':"")
     + '</div></div></div>';
 }
-/* ---- 上帝说：老天爷第一人称讲为什么是这两卦的组合（与「上帝说」应用同款，内容只用上下卦象义） ---- */
-function trigramCardHtml(name, pos){
-  var info = TRIGRAM_INFO[name];
-  return '<div class="card"><div style="display:flex;gap:12px;align-items:center">'+trigramFigure(name)
-    + '<p class="serif" style="font-size:1.15rem;font-weight:900;margin:0">'+pos+'卦 · '+esc(name)
-    + '<span class="dim small" style="font-family:var(--sans);font-weight:400">　象为'+esc(TRIG[name].nature)+'</span></p></div>'
-    + '<dl class="kv" style="margin-top:10px"><dt>五行</dt><dd>'+esc(info.element)+'</dd>'
-    + '<dt>卦德</dt><dd>'+esc(info.virtue)+'</dd>'
-    + '<dt>方位</dt><dd>'+esc(info.direction)+'（后天）</dd>'
-    + '<dt>家庭象</dt><dd>'+esc(info.family)+'</dd></dl>'
-    + '<p class="dim small" style="margin:8px 0 0">'+esc(info.gist)+'</p></div>';
+/* ---- 上帝说：讲本卦与变卦为什么配成一对（大白话五段） ----
+   语义表字段：[现在在哪, 问题, 往哪推, 单看误读, 缺的那味, 它给的那味, 提醒, 劲(-2..2), 通(-2..2), 缺口码, 供给码] */
+var GOD_HEX = {
+1:["劲很足，一直往前冲","只有冲、没有收，冲过头就变成硬顶","把打下来的东西拿稳、分好","继续冲就对，越强越好","收和容","拍板和担当","能打不算完，能收住、分出去才算数",2,1,"收","劲"],
+2:["能装能忍，什么都接得住","太顺了，什么都接、什么都不推，容易被人推着走","站出来自己拿主意","一直忍下去就对","主见","包容和稳住","能忍是本事，该你拍板的时候别躲",-1,0,"劲","忍"],
+3:["刚起头，乱糟糟一团","想一步到位，越急越乱","先把头绪理清，一步步来","现在乱就是没希望","耐心","起步的劲","开头乱不怕，怕的是乱着还硬冲",0,-1,"稳","劲"],
+4:["看不清，云里雾里","不懂还不问，靠猜","把事情看明白再动","猜个大概就能上","明白","学习的劲","不懂就问，问清了再走",-1,-1,"明","明"],
+5:["得等，时机还没到","等得心慌，想提前动手","该出手时果断出手","等下去就什么都有了","果断","耐心的等","等不是躺平，是等那个点",0,0,"劲","忍"],
+6:["跟人杠上了，各说各的","赢了嘴仗输了事","把话说开、找个中间人","非得争个输赢","和气","讲理的劲","能不打官司就不打，赢了也伤",1,-1,"忍","明"],
+7:["要带人打仗了，摊子大","人多心不齐，令出多门","把人聚到一块、听一个号令","人多就能赢","齐心","带队的劲","先把队伍整齐，再谈打仗",1,0,"人","劲"],
+8:["靠拢结盟，找自己人","靠错了人，或者只靠人不靠自己","找对人、站对队","有人帮就稳了","靠谱的人","亲近和信任","亲近对的人，远离拉你下水的人",0,1,"人","人"],
+9:["攒着劲，差一口气","总差临门一脚，急也没用","把小劲攒成大劲再放","再使点劲就成了","临门一脚","攒劲的耐心","差一口气的时候，最忌硬憋",0,0,"劲","忍"],
+10:["踩着老虎尾巴走路，小心翼翼","怕出错，越怕越僵","小心但别停步","小心点就不会出事","胆量","小心的分寸","小心是对的，僵住不动就不对了",0,0,"劲","稳"],
+11:["上下通气，顺顺当当","顺的时候容易飘，忘了防备","趁顺的时候把底子打牢","会一直这么顺下去","警惕","通达和顺","顺的时候多想想不顺怎么办",1,2,"稳","通"],
+12:["上下不通，堵死了","硬顶没用，越顶越堵","先退一步，保住自己等转机","再使劲就能顶开","转机","看清堵在哪","堵的时候别硬顶，留着劲等通气",-1,-2,"通","明"],
+13:["跟人合得来，一块干事","只跟自己人玩，圈子太小","把圈子打开、跟对的人一块干","人多热闹就是对","敞开","合群的劲","合得来是好事，别合成了小圈子",1,1,"通","人"],
+14:["有东西了，丰盛摆在明面上","有了就飘，或者守着不分","把打下来的东西拿稳、分好、照亮别人","已经有了、等着就行","分和让","丰盛和照亮","能收住、分出去，才算真有",1,2,"收","收"],
+15:["低调谦让，不抢风头","谦过头了，该争的不争","该站出来的时候站出来","一直退让就对","底气","谦和","谦让是修养，不是没脾气",-1,1,"劲","忍"],
+16:["顺顺当当，心情舒畅","太舒服了，容易松懈","趁状态好把事推进","舒服就一直舒服下去","警醒","顺畅的劲","顺的时候别把正事忘了",0,1,"稳","通"],
+17:["跟着形势走，顺势而为","跟错了人，或者没了自己的主意","看清跟谁、跟到哪","跟着大流就不会错","主意","顺势","随大流之前，先看清流向哪",0,1,"稳","通"],
+18:["烂摊子，旧毛病堆了一堆","拖着不收拾，越拖越烂","下手收拾烂摊子","烂成这样没救了","下手的决心","收拾的劲","烂摊子越早收拾越便宜",0,-1,"劲","劲"],
+19:["局面在你手里，你说了算","管得太宽，手伸太长","管好该管的，放手不该管的","什么都得我管","放手","掌控和亲近","管得住也要放得下",1,1,"收","劲"],
+20:["先看清楚，不急着动","光看不动，看成了旁观者","看清了就下手","看明白了就等于做完了","行动","看清的眼睛","看清是为了动手，不是为了看热闹",-1,0,"劲","明"],
+21:["中间卡着东西，咬碎它","卡着不处理，越卡越紧","把卡住的东西咬碎、清掉","卡着卡着自己就通了","下嘴的劲","决断","卡住的东西不咬碎，永远卡着",1,0,"劲","劲"],
+22:["讲究好看，面子功夫","只顾面子，里子空了","把里子做实，面子自然有","好看就是好","实在","体面","面子要，里子更要",-1,1,"稳","明"],
+23:["一点点被剥掉，在走下坡","还想硬撑，撑不住的","先保住根，别硬撑","再撑撑就过去了","保命的退让","看清衰势","下坡的时候先保命，别逞强",-1,-2,"退","明"],
+24:["回头了，重新开始","刚回头就想跑快，底子还没稳","一步步往回走、把根扎稳","回头了就全好了","稳","重新开始的劲","回头是好事，慢慢来别急",0,0,"稳","劲"],
+25:["不瞎想，顺其自然","想太多，妄念一堆","放下妄想，按本分来","不想就什么都不用管","本分","真实","别自己吓自己，也别自己骗自己",0,1,"稳","明"],
+26:["攒了大劲，蓄势待发","攒着不用，劲会过期","把攒的劲用在正地方","攒得越多越好","用劲的时机","厚积的劲","攒劲是为了用，不是为了攒",1,1,"通","劲"],
+27:["养自己，也养别人","吃错了东西、养错了方向","吃对、养对，先管好自己的嘴","吃饱了就没事","自律","滋养","管住嘴，养对人",-1,0,"稳","忍"],
+28:["担子太重，梁要压弯了","硬扛，扛到断","卸担子、找人分担","我一个人扛得住","分担","担当的劲","梁弯了就卸，别等它断",1,-1,"人","劲"],
+29:["一个坑接一个坑，险得很","慌了，越慌越陷","稳住，一步步趟过去","这回完了","稳住的心","趟险的劲","坑里最怕慌，稳住才有路",-1,-2,"稳","劲"],
+30:["亮堂堂，什么都看得清","太亮了，烧自己也烧别人","借光看清事，别被光晃眼","看清了就都对了","收敛","光和看清","光是用来看路的，不是用来烧自己的",1,1,"收","明"],
+31:["心动了，互相吸引","光动心不动脑子","心动之后看清人","心动就是对的人","清醒","感应和吸引","心动可以，眼睛别闭上",0,1,"明","人"],
+32:["长久坚持，一条道走到底","坚持成了死扛，方向错了也不改","该坚持的坚持，该改的改","坚持到底就对了","变通","长久的劲","坚持对的，别坚持错的",0,1,"通","稳"],
+33:["该退了，躲开锋芒","退得不甘心，还想回头打","退干净，保住自己","退就是输","退的决心","看清该退","退不是输，是留着命等下一局",-1,0,"退","明"],
+34:["劲很大，壮得很","劲大就乱撞，撞墙","把大劲用在正地方","劲大就能横着走","分寸","大劲","劲大更要看路，别撞墙",2,1,"稳","劲"],
+35:["往上走，太阳升起来了","升得太快，底子不稳","一步步往上走、站稳","升上去了就稳了","稳","上升的劲","升得快更要站得稳",1,1,"稳","明"],
+36:["光被压住了，装糊涂保命","硬出头会被打压","收起光，先保住自己","装糊涂就是怂","保命的忍","看清黑暗","光被压住的时候，先活下来",-1,-2,"退","明"],
+37:["家里事，关起门来过日子","家里规矩乱了，或者管得太死","把家里的规矩立好","家里的事不用讲规矩","规矩","家的暖和","家和万事兴，规矩先立好",0,1,"稳","人"],
+38:["跟人对着干，意见不合","非得争个对错，越争越僵","求同存异，先把事办了","他错我对，没商量","让步","看清不同","意见不同也能一块办事",0,-1,"忍","明"],
+39:["走不动了，前面是山","硬闯，越闯越伤","绕路或者等帮手","闯过去就好了","帮手","看清难处","走不动就绕，别拿头撞山",-1,-2,"人","明"],
+40:["解开了，松绑了","解开了还不撒手，拖泥带水","解开就走，别回头纠缠","解开了就全没事了","撒手","解开的劲","解开就走干净，别拖",0,1,"通","通"],
+41:["要割舍，减一减","舍不得，什么都想要","该减的减掉，轻装上阵","减了就是亏","舍得","减的决心","减掉累赘，人才走得快",-1,0,"收","收"],
+42:["有进益，得了好处","得了好处就飘，忘了回馈","把好处用好、分出去","好处会一直来","回馈","增益的劲","得了好处，记得分一点出去",1,1,"收","劲"],
+43:["决断的时候到了，该摊牌","决断得太狠，不留余地","果断摊牌，但留一线","摊牌就是翻脸","余地","决断","该断就断，断得干净但别赶尽杀绝",2,0,"忍","劲"],
+44:["不期而遇，碰上了","碰上就黏住，不看清楚","看清来的是什么再接","碰上就是缘分","清醒","相遇","碰上的人和事，先看清再接",0,0,"明","人"],
+45:["人聚到一块了","人多心杂，聚而不齐","把人聚齐、定个主心骨","人多就是力量","主心骨","聚集","聚人容易聚心难，先定主心骨",1,1,"稳","人"],
+46:["一步步往上升","升得急，想跳级","一级一级往上爬","升得慢就是没出息","耐心","上升的劲","升得慢不可怕，停下才可怕",0,1,"忍","劲"],
+47:["困住了，没水没粮","困中乱挣扎，越挣越紧","先保命，找一条活路","这回没救了","活路","看清困局","困的时候先活下来，别的以后说",-2,-2,"通","明"],
+48:["井水养人，底子在那","守着井不修，水会干","把底子修好、让水常流","井在那就一直有水","维护","滋养和底子","底子要常修，别等干了才想起",-1,0,"稳","忍"],
+49:["要变革了，旧的得换掉","变革太急，人心没跟上","该换的换掉，步子稳一点","变了就全好了","稳","变革的劲","变革要果断，也要让人跟得上",1,0,"稳","劲"],
+50:["立新规矩的时候，鼎立新局","规矩立了不守，等于没立","把新规矩立住、守住","立了规矩就稳了","守规矩","新局的稳","规矩立了就要守，不然白立",1,1,"稳","稳"],
+51:["雷声大，吓一跳","被吓慌了，乱了阵脚","稳住，雷声大雨点小","出大事了","稳住","动起来的劲","雷声再大，先稳住自己",1,0,"稳","劲"],
+52:["停住，该止步了","停得不是时候，或者停了不走","该停停、该走走","停下就是安全","时机","止步的分寸","停是为了看清路，不是为了躲",-1,0,"通","稳"],
+53:["慢慢来，一步步推进","急着一步到位","按步子慢慢推进","慢就是落后","耐心","渐进的劲","慢工出细活，急了全乱",-1,1,"忍","稳"],
+54:["位置不正，凑合着过","凑合久了，真成了将就","把位置摆正，或者认清现实","凑合凑合就过去了","摆正","看清位置","位置不正的时候，先别急着定终身",0,-1,"稳","明"],
+55:["丰盛热闹，到了顶峰","顶峰之后就是下坡，还不自知","趁丰盛时留后路","会一直这么热闹","后路","丰盛","热闹的时候多想想冷清怎么办",2,2,"收","收"],
+56:["漂泊在外，人生地不熟","在外硬撑，不肯低头","低调行事，保住自己","在外也得跟在家一样","低调","行走的劲","在外低调点，平安回家最重要",-1,-1,"忍","劲"],
+57:["像风一样慢慢渗进去","太软了，没个准主意","柔中带刚，慢慢推进","软一点就什么都好说","主意","渗透的劲","软可以，心里得有准数",-1,1,"劲","通"],
+58:["高兴，嘴巴甜，会说话","光说不练，乐过头","乐完把正事办了","高兴就对了","实在","喜悦和开口","会说话是本事，别光说不练",0,1,"稳","人"],
+59:["散了，人心散了","散了还硬凑，凑不回","重新聚拢，或者顺势散开重组","散了就完了","聚拢","散开的看清","散了先别慌，看清为什么散",-1,-1,"人","明"],
+60:["要有节制，立规矩","节制过头，苦了自己","该节制的节制，该放的放","越节制越好","分寸","节制","节制是好事，苦行不是",-1,0,"通","稳"],
+61:["心里有诚信，实打实","光有诚信不懂变通","拿诚信待人，也留个心眼","真心就能换真心","心眼","诚信","真心待人，但别把底牌全亮了",0,1,"明","忍"],
+62:["小事上过头了","小事较真，大事糊涂","小事放过，大事盯紧","小事也得争个对错","分清大小","小心的劲","小事别较真，大事别糊涂",-1,0,"明","稳"],
+63:["事成了，过了河","成了就松懈，忘了守成","守住成果，防着反复","成了就一劳永逸","守成","圆满","成了更要守，守不住白成",1,2,"稳","通"],
+64:["还没成，差最后一把","差一点就放弃，或者急着收尾","把最后一把劲使完","差一点就是没成","最后一把劲","未完的清醒","差最后一把的时候，最忌松手",0,-1,"劲","明"]
+};
+var GOD_POS = ["","初爻是开头，事情刚起头","二爻在里面，是你自己的底子","三爻是关口，上下交界最容易出事","四爻进了外场，贴着主位","五爻是主位，拍板的人和决定都在这","上爻到头了，再往前没路"];
+var GOD_TRI = {"乾":"天，硬顶向上","坤":"地，能装能忍","震":"雷，突然动起来","巽":"风，慢慢渗进去","坎":"水，往低处走、有坑","离":"火，多了光，事摆到明面上","艮":"山，停住挡住","兑":"泽，开口说话、图个乐"};
+function godRelation(ben, bian){
+  var b = GOD_HEX[ben.order], v = GOD_HEX[bian.order];
+  var harvest = [14,55,42,11,63,37,46,35];
+  var reveal = [30,35,38,21,49,50];
+  if (b[7] >= 1 && harvest.indexOf(bian.order) >= 0) return "收成";
+  if (reveal.indexOf(bian.order) >= 0 && b[8] < 0) return "揭露";
+  if (b[9] === v[10]) return "补缺";
+  if (b[7] >= 2 && v[7] < b[7]) return "降温";
+  if (v[7] > b[7] && b[7] <= 0) return "加压";
+  if (b[8] <= -1 && v[8] > b[8]) return "转弯";
+  if (b[7] >= 1 && v[7] < b[7]) return "降温";
+  return "纠偏";
+}
+function godHexCard(hex, label){
+  var t = TRANS[String(hex.order)] || {};
+  return '<div class="card"><p class="small accent" style="font-weight:700;margin:0">'+label+'</p>'
+    + '<div style="display:flex;gap:12px;align-items:flex-start;margin-top:8px">'+hexFigure(hex,false,null)
+    + '<div><p class="serif" style="font-size:1.2rem;font-weight:900;margin:0">'+esc(hex.full_name)+'</p>'
+    + '<p class="dim small" style="margin:2px 0">上'+esc(hex.upper)+'下'+esc(hex.lower)+' · 第'+hex.order+'卦</p>'
+    + '<p style="margin:4px 0" class="serif">'+esc(hex.guaci.s)+'</p>'
+    + (t.guaci?'<p class="dim small" style="margin:2px 0">白话：'+esc(t.guaci)+'</p>':"")
+    + '</div></div></div>';
+}
+function godSayText(d){
+  var ben = d.ben, b = GOD_HEX[ben.order];
+  if (!d.bian || d.moving == null){
+    var t0 = TRANS[String(ben.order)] || {};
+    return [
+      ["你现在在哪", "你是「"+ben.name+"」。"+b[0]+"。问题是"+b[1]+"。这一卦说的不是好坏，是你现在站在什么位置。"],
+      ["为什么只给这一卦", "这次没有动爻，我只给你「"+ben.name+"」一卦，不配变卦。事情还没到变的时候，硬配一卦反而把你看偏。没有动爻，说明这件事还没到拐弯的点，硬找变化只会自己吓自己。只看这一卦，你容易觉得"+b[3]+"；其实你要守住的是"+b[5]+"，把该守的守住、该防的防住，先把这一卦过完，等真有了动静，再重新看。"+"你这卦上半截是"+ben.upper+"（"+GOD_TRI[ben.upper]+"），下半截是"+ben.lower+"（"+GOD_TRI[ben.lower]+"），外面和里面都是这个样子，这就是现在的全貌，没有第二卦来改它，你先按这一卦过。"+(t0.guaci?"这卦的卦辞白话是："+t0.guaci:"")],
+      ["一句话提醒", b[6]+"。"]
+    ];
+  }
+  var bian = d.bian, v = GOD_HEX[bian.order], mv = d.moving;
+  var rel = godRelation(ben, bian);
+  var relPush = {"收成":"不是让你停下，是打完要会收。","补缺":"你缺的那一味，这儿给你补上。","纠偏":"前面有点偏，后面把你掰回来。","转弯":"前面那条路先放一放，拐个弯走。","降温":"火气先降下来，事才办得成。","加压":"松了太久，该上点劲了。","揭露":"看不清的地方，这回照亮给你看。"}[rel];
+  var relWhy = {"收成":"前面管打，后面管收，你缺的「"+b[4]+"」也在这儿补上。","补缺":"前面缺的「"+b[4]+"」，后面正好补上。","纠偏":"前面走偏了，后面把方向掰回来。","转弯":"前面这条路走不通了，后面是拐弯的地方。","降温":"前面火气太旺，后面是给你降温的。","加压":"前面太松了，后面是来给你上劲的。","揭露":"前面看不清，后面把事情照亮、摆到明面上。"}[rel];
+  var yao = ben.yao[mv-1], tb = TRANS[String(ben.order)] || {};
+  var yaoPlain = (tb.yao && tb.yao[mv-1]) ? tb.yao[mv-1] : "";
+  var wasYang = ben.lines[mv-1] === 1;
+  var flip = wasYang ? "阳变阴不是变弱，是别再硬压，要学会让和分。" : "阴变阳不是硬来，是该站出来使劲了。";
+  var half;
+  if (mv <= 3){
+    half = "下半截"+ben.lower+"变"+bian.lower+"（"+GOD_TRI[bian.lower]+"），里面先变；上半截"+ben.upper+"没变，外面看着还和原来一样。";
+  } else {
+    half = "下半截没变，底子没丢；上半截"+ben.upper+"变"+bian.upper+"（"+GOD_TRI[bian.upper]+"）。";
+  }
+  return [
+    ["你现在在哪", "你是「"+ben.name+"」。"+b[0]+"。问题是"+b[1]+"。这一卦说的不是好坏，是你现在站在什么位置。"],
+    ["上帝把你往哪推", "给你配「"+bian.name+"」，是让你"+v[2]+"。"+relPush],
+    ["为什么配这两卦", "只看「"+ben.name+"」，你会觉得"+b[3]+"；只看「"+bian.name+"」，你会觉得"+v[3]+"。两卦一起看："+relWhy+"少看一卦，就会看偏一半。这就是我把这两卦配给你的原因。"],
+    ["动爻卡在哪", yao.label+"，"+GOD_POS[mv]+"。「"+yao.text.s+"」"+(yaoPlain?"就是"+yaoPlain:"")+flip+half+"只动这一爻，不是推倒重来，整件事的方向就变了。"],
+    ["一句话提醒", v[6]+"。"]
+  ];
 }
 function godSayHtml(d){
-  var ben = d.ben, upI = TRIGRAM_INFO[ben.upper], lowI = TRIGRAM_INFO[ben.lower];
-  var t = TRANS[String(ben.order)] || {};
-  var say;
-  if (ben.upper === ben.lower){
-    say = '我把「'+ben.upper+'」叠了两层给你：上也是它，下也是它。'
-      + TRIG[ben.upper].nature+'的劲——'+upI.gist
-      + '——一层还说明不了你这件事，我让它纯粹到底、翻倍到底，中间不掺别的东西。你现在面对的局面就是这样：'
-      + '从头到尾只有这一股劲，躲不开，也绕不过。这就是「'+ben.full_name+'」。';
-  } else {
-    say = '我把「'+ben.upper+'」（'+TRIG[ben.upper].nature+'）压在上面，把「'+ben.lower+'」（'+TRIG[ben.lower].nature+'）垫在下面，配成这一卦给你。'
-      + '上面这一卦，是这件事摆在明面上的样子：'+upI.gist+'；下面这一卦，是底下真正使劲的地方：'+lowI.gist
-      + '。你心里怎么想、事情会怎么走，都在这两股劲的相遇里——上'+upI.virtue+'下'+lowI.virtue+'，叠出来的就是「'+ben.full_name+'」这幅图景。'
-      + '我为什么偏偏给你这一组？因为你眼下要面对的，恰恰就是这个局面：换掉任何一卦，都不是你这件事了。';
-  }
-  return '<h3 class="secttl">上帝说</h3>'
-    + '<div class="card" style="max-width:48rem"><p style="margin:0;line-height:2">'+esc(say)+'</p></div>'
-    + '<div class="grid2" style="max-width:48rem;margin-top:12px">'
-    + trigramCardHtml(ben.upper,"上") + trigramCardHtml(ben.lower,"下") + '</div>'
-    + '<div style="max-width:48rem;margin-top:16px">'
-    + textPair("大象（古人看这幅图景得出的总纲）", ben.daxiang.s, t.daxiang, t.notes && t.notes.d)
+  var parts = godSayText(d);
+  var body = parts.map(function(p){
+    return '<p style="margin:0 0 10px;line-height:1.9"><b class="accent">'+p[0]+'：</b>'+esc(p[1])+'</p>';
+  }).join("");
+  var cards = '<div class="grid2" style="max-width:48rem;margin-top:12px">'
+    + godHexCard(d.ben, "本卦 · 起点")
+    + (d.bian ? godHexCard(d.bian, "变卦 · 落点")
+              : '<div class="card dim">变卦 · 落点：这次没有动爻，没有变卦。</div>')
     + '</div>';
+  return '<h3 class="secttl">上帝说</h3>'
+    + '<div class="card" style="max-width:48rem">'+body+'</div>'
+    + cards;
 }
+
 function showCast(cast){
   currentCast = cast;
   var d = cast.d, ben = d.ben, t = TRANS[String(ben.order)]||{};
