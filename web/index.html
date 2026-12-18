@@ -2190,7 +2190,7 @@ function nowISO(){ return new Date().toISOString(); }
 function fmtTime(iso){ if(!iso) return "暂无"; var d=new Date(iso); return isNaN(d.getTime())?"暂无":d.toLocaleString("zh-CN",{hour12:false}); }
 function uid(){ return Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4); }
 
-var APP_VERSION = "0.1.18";
+var APP_VERSION = "0.1.19";
 var LS_REC = "dache.readings", LS_DEL = "dache.deleted", LS_SYNC = "dache.sync";
 var VAULT_KEY = "dache.vault", TOKEN_KEY = "dache.token";
 var sessionMasterKey = null; // 内存里的主密钥（32 字节 Uint8Array）；未解锁时为空
@@ -4400,32 +4400,24 @@ function renderLibrary(){
       }
       function undoButtonHtml() {
         var lu = state.lastUpload;
-        if (!lu || !Array.isArray(lu.hashes) || !lu.hashes.length) return "";
-        var present = 0;
-        state.batches.forEach(function (bt) { if (lu.hashes.indexOf(bt.hash) >= 0) present++; });
-        if (!present) return "";
-        return '<div class="undo-row"><button type="button" class="undo-btn" data-undo-upload="1">撤销上次传表（去掉新记的 ' +
-          present + " 天）</button></div>";
+        if (!lu || !Array.isArray(lu.batchesBefore)) return "";
+        return '<div class="undo-row"><button type="button" class="undo-btn" data-undo-upload="1">撤销上次传表（恢复传表前的 ' +
+          lu.batchesBefore.length + " 天）</button></div>";
       }
       function undoLastUpload() {
         var lu = state.lastUpload;
-        if (!lu || !Array.isArray(lu.hashes) || !lu.hashes.length) return;
-        var before = state.batches.length;
-        state.batches = state.batches.filter(function (bt) { return lu.hashes.indexOf(bt.hash) < 0; });
-        var removed = before - state.batches.length;
-        var restoredPins = 0;
-        if (removed && Array.isArray(lu.pinsBefore)) {
-          state.pins = lu.pinsBefore;
-          restoredPins = state.pins.length;
-        }
+        if (!lu || !Array.isArray(lu.batchesBefore)) return;
+        // 认表不认历史：撤销就是把传表前的全部天数和定住原样恢复
+        state.batches = lu.batchesBefore;
+        if (Array.isArray(lu.pinsBefore)) state.pins = lu.pinsBefore;
         state.lastUpload = null;
         var savedAll = saveBatches() && savePins() && saveLastUpload();
         syncDataFromBatches();
         state.boardWarning = "";
         state.boardDay = state.batches.length || null;
         renderAll();
-        var detail = "去掉 " + removed + " 天 · 共 <b>" + state.batches.length + " 天、" + state.data.length + " 条</b>" + (savedAll ? "" : " · 没存下，先别关页面");
-        showSync("<b>已撤销上次传表 ✓</b> 去掉 " + removed + " 天" +
+        var detail = "已恢复传表前 · 共 <b>" + state.batches.length + " 天、" + state.data.length + " 条</b>" + (savedAll ? "" : " · 没存下，先别关页面");
+        showSync("<b>已撤销上次传表 ✓</b> 恢复传表前的 " + state.batches.length + " 天" +
           (savedAll ? "" : ' <span class="sync-warn">提醒：没存下，先别关页面</span>'), detail);
       }
       function loadLabStorage() {
@@ -4449,13 +4441,8 @@ function renderLibrary(){
         }
         try {
           var lu = JSON.parse(localStorage.getItem(LS_LAB_LAST_UPLOAD) || "null");
-          if (!lu) { var li = JSON.parse(localStorage.getItem("dache.lab.lastIngest.v1") || "[]"); if (Array.isArray(li) && li.length) lu = { hashes: li }; } // 正式版旧键迁移：撤销上次传表不断档
-          if (lu && Array.isArray(lu.hashes) && lu.hashes.length) {
-            var knownHashes = {};
-            state.batches.forEach(function (bt) { knownHashes[bt.hash] = true; });
-            lu.hashes = lu.hashes.filter(function (h) { return knownHashes[h]; });
-            state.lastUpload = lu.hashes.length ? lu : null;
-          }
+          // 新格式存传表前全量快照；旧格式（hashes 列表）直接丢弃，不再撤销旧传表
+          if (lu && Array.isArray(lu.batchesBefore)) state.lastUpload = lu;
         } catch (e) { state.lastUpload = null; }
         syncDataFromBatches();
         state.boardDay = state.batches.length || null;
@@ -6755,12 +6742,11 @@ function renderLibrary(){
               return hashSegmentText(segmentText(best.aoa, seg.start, seg.end));
             });
             Promise.all(hashJobs).then(function (hashes) {
-              var known = {};
-              state.batches.forEach(function (bt) { known[bt.hash] = true; });
-              var added = [], dupCount = 0, emptySegs = 0;
+              // 认表不认历史：以本次表内划线的段为全部数据整体替换，不与旧存天数叠加。
+              // 表加列改样后旧段哈希会变，旧去重会把同一天重复记入（18+23=41 天故障），故不再按哈希过滤。
+              var added = [], emptySegs = 0;
               segments.forEach(function (seg, si) {
                 var hash = hashes[si];
-                if (known[hash]) { dupCount++; return; }
                 var segRows = best.parsed.rows.filter(function (r) {
                   return r.srcRow >= seg.start && r.srcRow <= seg.end;
                 }).map(function (r) {
@@ -6774,7 +6760,6 @@ function renderLibrary(){
                   var arow = best.aoa[rr] || [];
                   if (arow.some(function (c) { return c !== null && c !== undefined && String(c).trim() !== ""; })) contentRows++;
                 }
-                known[hash] = true;
                 added.push({
                   hash: hash,
                   rows: segRows,
@@ -6785,24 +6770,25 @@ function renderLibrary(){
                   addedAt: new Date().toISOString()
                 });
               });
-              var firstNewDay = state.batches.length + 1;
-              // 传新表记上新天：之前定住的自动清空，按新数据来；
-              // 全是重复、没记上新天时数据没变，定住不清。撤销上次传表时把定住恢复。
-              var clearedPins = 0;
-              if (added.length) {
-                clearedPins = state.pins.length;
-                state.lastUpload = {
-                  hashes: added.map(function (bt) { return bt.hash; }),
-                  file: file.name || "",
-                  at: new Date().toISOString(),
-                  pinsBefore: state.pins
-                };
-                state.pins = [];
+              if (!added.length) {
+                state.boardWarning = "没记上：表里没有能记的天。已记 " + state.batches.length + " 天没动。";
+                showErr(state.boardWarning);
+                renderBoard();
+                return;
               }
-              state.batches = state.batches.concat(added);
+              // 传表整体替换：之前定住的自动清空，按新表来；撤销时恢复传表前天数与定住。
+              var clearedPins = state.pins.length;
+              state.lastUpload = {
+                batchesBefore: state.batches,
+                file: file.name || "",
+                at: new Date().toISOString(),
+                pinsBefore: state.pins
+              };
+              state.pins = [];
+              state.batches = added;
               var saved = saveBatches();
-              var savedPins = added.length ? savePins() : true;
-              var savedLast = added.length ? saveLastUpload() : true;
+              var savedPins = savePins();
+              var savedLast = saveLastUpload();
               syncDataFromBatches();
               state.boardWarning = "";
               state.boardDay = state.batches.length || null;
@@ -6812,20 +6798,13 @@ function renderLibrary(){
               }).join("、");
               // 外面只露简短一句（有提醒只露短标），长解释全进折叠详情
               var shortMsg, detailParts = [], warnShorts = [];
-              if (added.length) {
-                shortMsg = "<b>记好了 ✓</b> 新记 <b>" + added.length + " 天</b>（第 " + firstNewDay +
-                  (added.length > 1 ? "–" + state.batches.length : "") + " 天）" +
-                  (dupCount ? "，" + dupCount + " 天重复没记" : "");
-                detailParts.push("新记 " + added.length + " 天" + (dupCount ? " · 重复 " + dupCount + " 天" : "") +
-                  " · 共 <b>" + state.batches.length + " 天、" + state.data.length + " 条</b> · " + boardCounts);
-              } else {
-                shortMsg = "<b>没重复记 ✓</b> " + segments.length + " 天都记过了";
-                detailParts.push("共 <b>" + state.batches.length + " 天、" + state.data.length + " 条</b> · " + boardCounts);
-              }
+              shortMsg = "<b>记好了 ✓</b> 已按这份表记 <b>" + added.length + " 天</b>";
+              detailParts.push("已按这份表记 " + added.length + " 天" +
+                " · 共 <b>" + state.batches.length + " 天、" + state.data.length + " 条</b> · " + boardCounts);
               if (clearedPins) {
                 detailParts.push("定住 " + clearedPins + " 组已清空");
               }
-              if (added.length) detailParts.push(undoButtonHtml());
+              detailParts.push(undoButtonHtml());
               var segRowCounts = segments.map(function (seg) { return seg.end - seg.start + 1; }).sort(function (a, b) { return a - b; });
               if (segments.length >= 10 && segRowCounts[Math.floor(segRowCounts.length / 2)] <= 2) {
                 warnShorts.push("下划线可能划多了");
@@ -6875,7 +6854,7 @@ function renderLibrary(){
         ws["!cols"] = [{ wch: 13 }, { wch: 14 }, { wch: 18 }, { wch: 11 }, { wch: 8 }, { wch: 8 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 11 }, { wch: 12 }, { wch: 13 }, { wch: 11 }, { wch: 11 }, { wch: 10 }, { wch: 10 }];
         var wb2 = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb2, ws, "详细");
-        var note = XLSX.utils.aoa_to_sheet([["标准格式说明（和你原文件 _______3_gu57.xlsx 的「详细」页一致）"], ["1. 工作表名用「详细」，第一行是表头，18 列同名同序：T日大盘环境、T+1日大盘环境、名称、组别、昨收、最高、换手率、量比、委比、内外盘、市净值率、市盈率TTM、20日涨跌幅、T+1日收盘价、开盘涨幅、有效情况、是否涨停、是否跌停"], ["2. 程序按表头名认列，只读 14 列：T日大盘环境、名称、组别、换手率、量比、委比、内外盘、市净值率、市盈率TTM、20日涨跌幅、开盘涨幅、有效情况、是否涨停、是否跌停；旧 16 列表也能传，缺新两列按缺字段跳过"], ["3. 组别写法和原文件一样，连着写、不要空格不要 % 号：A组0-1 / B组6-7 / C组（C 组不写区间）"], ["4. T日大盘环境只写涨或跌（别和 T+1日大盘环境弄混）；有效情况只写是或否"], ["5. 换手率/委比/内外盘/市净值率/市盈率TTM/20日涨跌幅/开盘涨幅是数字，可为负（市净值率负数当没填；市盈率TTM亏损照实填负数；20日涨跌幅填百分数值，如 -16.2）；缺哪个数就空着，不要删列、不要改表头"], ["6. 以后更新表格：在这个格式上往下加行、补列，另存为 .xlsx 传回实验室，传上来就自动记，不用点更新"], ["7. 靠下划线分天：每一天是一段，把最后一条整行加上「下边框」，程序按线一天一天记；只有划了线的才记，表尾没划线的一段先不记；一模一样的一天重复传不重复记；没有下划线分不出天、记不了，页面会明说"], ["8. 是否涨停/是否跌停：列里有字就算（是/曾/停牌都算），没有就空着；第五步涨跌停按这两列认，只变暗密码、不算胜率"]]);
+        var note = XLSX.utils.aoa_to_sheet([["标准格式说明（和你原文件 _______3_gu57.xlsx 的「详细」页一致）"], ["1. 工作表名用「详细」，第一行是表头，18 列同名同序：T日大盘环境、T+1日大盘环境、名称、组别、昨收、最高、换手率、量比、委比、内外盘、市净值率、市盈率TTM、20日涨跌幅、T+1日收盘价、开盘涨幅、有效情况、是否涨停、是否跌停"], ["2. 程序按表头名认列，只读 14 列：T日大盘环境、名称、组别、换手率、量比、委比、内外盘、市净值率、市盈率TTM、20日涨跌幅、开盘涨幅、有效情况、是否涨停、是否跌停；旧 16 列表也能传，缺新两列按缺字段跳过"], ["3. 组别写法和原文件一样，连着写、不要空格不要 % 号：A组0-1 / B组6-7 / C组（C 组不写区间）"], ["4. T日大盘环境只写涨或跌（别和 T+1日大盘环境弄混）；有效情况只写是或否"], ["5. 换手率/委比/内外盘/市净值率/市盈率TTM/20日涨跌幅/开盘涨幅是数字，可为负（市净值率负数当没填；市盈率TTM亏损照实填负数；20日涨跌幅填百分数值，如 -16.2）；缺哪个数就空着，不要删列、不要改表头"], ["6. 以后更新表格：在这个格式上往下加行、补列，另存为 .xlsx 传回实验室，传上来就自动记，不用点更新"], ["7. 靠下划线分天：每一天是一段，把最后一条整行加上「下边框」，程序按线一天一天记；只有划了线的才记，表尾没划线的一段先不记；认表不认历史：传总表就以表里划线的天数为准整体记，旧存的天数作废、不叠加；没有下划线分不出天、记不了，页面会明说"], ["8. 是否涨停/是否跌停：列里有字就算（是/曾/停牌都算），没有就空着；第五步涨跌停按这两列认，只变暗密码、不算胜率"]]);
         XLSX.utils.book_append_sheet(wb2, note, "说明");
         XLSX.writeFile(wb2, "看着吧实验室-标准格式模板.xlsx");
       }
