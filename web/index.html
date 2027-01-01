@@ -549,6 +549,7 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
         padding: 8px 12px;
         background: rgba(13, 21, 38, .98);
         border-bottom: 1px solid #35415A;
+        border-radius: 36px;
         box-shadow: 0 4px 12px rgba(0, 0, 0, .22);
         color: #ede4cb;
       }
@@ -764,11 +765,64 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
         min-width: 0;
         cursor: pointer;
         -webkit-tap-highlight-color: transparent;
+        user-select: none;
       }
+      .pin-head:focus, .pin-head:focus-visible, .pin-head:active,
+      .pin-close:focus, .pin-close:focus-visible, .pin-close:active {
+        outline: none;
+        box-shadow: none;
+        background: transparent;
+      }
+      .pin-close { -webkit-tap-highlight-color: transparent; user-select: none; }
       .pin-head .pin-line { flex: 1 1 auto; }
       .pin-toggle-mark { color: var(--gold); font-size: 13px; line-height: 1; flex: none; transition: transform .15s; }
       .pin-card.is-open .pin-toggle-mark { transform: rotate(180deg); }
       .pin-detail { margin-top: 8px; }
+      /* 占问记录左边卦象可点：跳到手动选卦并预选上下卦和动爻 */
+      .rec-hexbtn {
+        background: transparent;
+        border: none;
+        padding: 6px;
+        margin: -6px;
+        border-radius: 8px;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .rec-hexbtn:hover, .rec-hexbtn:active { background: rgba(217, 180, 92, .12); }
+      .rec-hexbtn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+      /* 真榜门槛调节器：默认95，50–99可拖即时重判，只存内存 */
+      .tb-gate {
+        margin-top: 12px;
+        padding: 12px 14px;
+        background: #111A2B;
+        border: 1px solid #34415D;
+        border-radius: 10px;
+      }
+      .tb-gate-row { display: flex; align-items: center; gap: 12px; }
+      .tb-gate-label { font-weight: 700; white-space: nowrap; }
+      .tb-gate-val { font-size: 26px; font-weight: 900; color: var(--gold); white-space: nowrap; font-variant-numeric: tabular-nums; }
+      .tb-gate-unit { font-size: 13px; color: var(--dim); white-space: nowrap; }
+      .tb-gate-step {
+        flex: none; width: 36px; height: 36px; min-height: 36px;
+        border-radius: 50%; font-size: 18px; line-height: 1;
+        background: transparent; border: 1px solid #34415D; color: var(--ink);
+        cursor: pointer; -webkit-tap-highlight-color: transparent;
+      }
+      .tb-gate input[type="range"] {
+        flex: 1 1 auto; min-width: 0; height: 6px; border-radius: 3px;
+        -webkit-appearance: none; appearance: none; outline: none;
+        background: linear-gradient(to right, var(--gold) var(--fill, 92%), #34415D var(--fill, 92%));
+      }
+      .tb-gate input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none; appearance: none;
+        width: 26px; height: 26px; border-radius: 50%;
+        background: var(--gold); border: none; cursor: pointer;
+      }
+      .tb-gate input[type="range"]::-moz-range-thumb {
+        width: 26px; height: 26px; border-radius: 50%;
+        background: var(--gold); border: none; cursor: pointer;
+      }
+      .tb-gate-scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--dim); margin-top: 6px; }
       @media (prefers-reduced-motion: reduce) {
         .pin-toggle-mark { transition: none; }
       }
@@ -3671,14 +3725,14 @@ function renderRecords(){
   var h = '<div class="stat-row"><span>记录 <b>'+total+'</b> 条</span><span>已回填 <b>'+done+'</b></span><span>应验 <b>'+hit+'</b></span><span>部分应验 <b>'+part+'</b></span><span>未应验 <b>'+miss+'</b></span></div>'
     + '<div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 4px"><button class="btn" id="rec-export" type="button">导出备份（JSON）</button>'
     + '<label class="btn filebtn" style="display:inline-flex;align-items:center">导入备份合并<input id="rec-import" type="file" accept="application/json,.json" class="hidden" /></label></div>'
-    + '<p class="dim small" style="max-width:48rem">记录只存本机。导入按记录指纹合并：已有的跳过、不覆盖，缺的补进来，导两次不会重复。预测、实际结果、复盘分开记，事后不改原始断语。</p>'
+    + '<p class="dim small" style="max-width:48rem">记录只存本机。导入按记录指纹合并：已有的跳过、不覆盖，缺的补进来，导两次不会重复。预测、实际结果、复盘分开记，事后不改原始断语。点左边卦象，跳到手动选卦并预选好上下卦和动爻。</p>'
     + '<p class="small hidden" id="rec-msg"></p>';
   if (!total) h += '<p class="dim" style="margin-top:18px">还没有记录。去「起卦」起一卦，填上问题就能存第一条。</p>';
   h += arr.map(function(r){
     var ben = hexByName(r.benName);
     return '<article class="rec" data-rid="'+esc(r.id)+'">'
       + '<div style="display:flex;gap:14px;align-items:flex-start">'
-      + (ben ? '<div style="flex-shrink:0;padding-top:4px">'+hexFigure(ben,false,r.movingLine)+'</div>' : "")
+      + (ben ? '<div style="flex-shrink:0;padding-top:4px"><button type="button" class="rec-hexbtn" data-act="jump" title="跳到手动选卦" aria-label="跳到手动选卦，预选'+esc(ben.full_name)+(r.movingLine?' '+esc(yaoLabel(ben,r.movingLine))+'动':' 无动爻')+'">'+hexFigure(ben,false,r.movingLine)+'</button></div>' : "")
       + '<div style="flex:1;min-width:0"><p style="margin:0"><b>'+esc(r.question)+'</b></p>'
       + '<p class="dim small" style="margin:2px 0">'+fmtTime(r.createdAt)+' · '+esc(r.method||"")+'</p>'
       + '<p class="serif" style="margin:2px 0">'+esc(r.benFullName||r.benName)+(r.movingLabel?' · '+esc(r.movingLabel)+'动':'')+(r.bianFullName?' → '+esc(r.bianFullName):'')+'</p>'
@@ -3736,6 +3790,11 @@ function renderRecords(){
   });
   $("tab-records").querySelectorAll(".rec").forEach(function(card){
     var id = card.getAttribute("data-rid");
+    var jumpBtn = card.querySelector('[data-act="jump"]');
+    if (jumpBtn) jumpBtn.addEventListener("click", function(){
+      var r = getReadings().find(function(x){ return x.id===id; });
+      if (r) jumpRecordToManual(r);
+    });
     card.querySelector('[data-act="verify"]').addEventListener("click", function(){ card.querySelector(".vedit").classList.toggle("hidden"); });
     card.querySelector('[data-act="savev"]').addEventListener("click", function(){
       var arr2 = getReadings(); var r = arr2.find(function(x){ return x.id===id; }); if(!r) return;
@@ -3758,6 +3817,26 @@ function renderRecords(){
   });
 }
 window.renderRecords = renderRecords;
+/* 点记录左边卦象：跳到手动选卦（上下卦组合）并预选本卦上下卦与动爻，不自动定卦 */
+function jumpRecordToManual(r){
+  var ben = hexByName(r.benName);
+  if (!ben) return;
+  manualState.mode = "compose";
+  manualState.upper = ben.upper;
+  manualState.lower = ben.lower;
+  manualState.order = ben.order;
+  manualState.moving = (r.movingLine>=1 && r.movingLine<=6) ? r.movingLine : "none";
+  var tab = $("tab-cast");
+  if (tab) {
+    tab.querySelectorAll("[data-cm]").forEach(function(x){ x.classList.toggle("on", x.getAttribute("data-cm")==="manual"); });
+    ["time","manual","random"].forEach(function(m){ $("cm-"+m).classList.toggle("hidden", m!=="manual"); });
+    tab.querySelectorAll("[data-mm]").forEach(function(x){ x.classList.toggle("on", x.getAttribute("data-mm")==="compose"); });
+    $("mm-compose").classList.remove("hidden");
+    $("mm-order").classList.add("hidden");
+  }
+  refreshManual();
+  switchTab("cast");
+}
 
 /* ================= 六十四卦库 ================= */
 var libOrder = 1;
@@ -4900,6 +4979,9 @@ function renderLibrary(){
       var TB_FAKE_MIN = 50;
       var TB_FAKE_BUDGET_MS = 2500;
       var trueBoardCache = { key: null, data: null };
+      /* 真榜门槛调节器：默认95分位，50–99可拖即时重判；只存内存，刷新回95 */
+      var TB_GATE_MIN = 50, TB_GATE_MAX = 99, TB_GATE_DEFAULT = 95;
+      var tbGatePct = TB_GATE_DEFAULT;
       var lastTrueTop = [];
       var tbPresentCache = typeof WeakMap !== "undefined" ? new WeakMap() : null;
       function tbPresentKeys(bt) {
@@ -5391,17 +5473,20 @@ function renderLibrary(){
       // 目标 400 次，太慢按实测耗时降次数（最低 50），实际次数进页面说明。
       // 先同步跑一小段；天数大、单次太慢时转成分片后台跑，页面不卡死，
       // 算完自动刷新真榜（期间真前 10 显示计算中，候补/观察照常看）。
-      function tbFakeGateFinish(gs) {
-        var data = gs.data, deduped = data.deduped;
-        var fakeB = gs.fakeMaxes.length;
-        var sortedMaxes = gs.fakeMaxes.slice().sort(function (a, b) { return a - b; });
+      /* 按门槛分位重判真前10：只用缓存的假榜冠军分，不重跑打乱置换。
+         默认95时与原口径逐项一致（ceil(0.95*次数) 分位、严格大于才过）。 */
+      function tbApplyGate(data, pct) {
+        var deduped = data.deduped, fakeMaxes = data.fakeMaxes || [];
+        var fakeB = fakeMaxes.length;
+        var sortedMaxes = fakeMaxes.slice().sort(function (a, b) { return a - b; });
         var fakeThreshold = fakeB
-          ? sortedMaxes[Math.max(0, Math.ceil(0.95 * fakeB) - 1)] : null;
+          ? sortedMaxes[Math.max(0, Math.ceil(pct / 100 * fakeB) - 1)] : null;
         deduped.forEach(function (c) {
           var beats = 0;
-          gs.fakeMaxes.forEach(function (m) { if (m < c.unifiedScore - 1e-12) beats++; });
+          fakeMaxes.forEach(function (m) { if (m < c.unifiedScore - 1e-12) beats++; });
           c.fakeBeatPct = fakeB ? beats / fakeB : null;
           c.gatePass = fakeB ? c.unifiedScore > fakeThreshold : false;
+          c.trueRank = 0;
         });
         var top10 = deduped.filter(function (c) { return c.gatePass; }).slice(0, 10);
         top10.forEach(function (c, i) { c.trueRank = i + 1; });
@@ -5413,6 +5498,12 @@ function renderLibrary(){
         data.fakeThreshold = (fakeThreshold === null || fakeThreshold === -Infinity)
           ? null : fakeThreshold;
         data.gateBlocked = deduped.filter(function (c) { return !c.gatePass; }).length;
+        data.gatePct = pct;
+      }
+      function tbFakeGateFinish(gs) {
+        var data = gs.data;
+        data.fakeMaxes = gs.fakeMaxes.slice();
+        tbApplyGate(data, tbGatePct);
         data.fakePending = false;
         data.elapsedMs = Math.round(tbNow() - gs.t0);
       }
@@ -5535,6 +5626,61 @@ function renderLibrary(){
         var html = '<div class="true-board" aria-label="体检真榜">';
         html += '<div class="tb-head"><h3 class="tb-title">体检真榜</h3>' +
           '<span class="tb-cutoff">算到第 ' + cutoff + " 天</span></div>";
+        html += tbGateHtml();
+        html += '<div id="tbBody">' + tbBodyHtml(data, cutoff, pinnedPwds) + "</div>";
+        html += "</div>";
+        el.innerHTML = html;
+        tbBindGate(el, data, cutoff);
+        tbBindPins(el);
+      }
+      function tbGateHtml() {
+        var fill = ((tbGatePct - TB_GATE_MIN) / (TB_GATE_MAX - TB_GATE_MIN) * 100).toFixed(1);
+        return '<div class="tb-gate"><div class="tb-gate-row">' +
+          '<span class="tb-gate-label">真榜门槛</span>' +
+          '<button type="button" class="tb-gate-step" data-tb-gate-step="-1" aria-label="门槛减1">−</button>' +
+          '<input type="range" id="tbGateRange" min="' + TB_GATE_MIN + '" max="' + TB_GATE_MAX +
+            '" step="1" value="' + tbGatePct + '" style="--fill:' + fill + '%" aria-label="真榜门槛分位">' +
+          '<button type="button" class="tb-gate-step" data-tb-gate-step="1" aria-label="门槛加1">+</button>' +
+          '<span class="tb-gate-val" id="tbGateVal">' + tbGatePct + '</span>' +
+          '<span class="tb-gate-unit">% 分位</span></div>' +
+          '<div class="tb-gate-scale"><span>' + TB_GATE_MIN + ' 松</span><span>' + TB_GATE_MAX + ' 严</span></div></div>';
+      }
+      function tbBindPins(el) {
+        Array.prototype.forEach.call(el.querySelectorAll("[data-tb-pin]"), function (btn) {
+          btn.addEventListener("click", function () {
+            var c = lastTrueTop[parseInt(btn.getAttribute("data-tb-pin"), 10)];
+            if (c) togglePinCombo({ selMap: c.slimSel, n: c.slim.n, win: c.slim.win });
+          });
+        });
+      }
+      function tbBindGate(el, data, cutoff) {
+        var range = el.querySelector("#tbGateRange");
+        if (!range) return;
+        function applyGatePct(v) {
+          tbGatePct = Math.max(TB_GATE_MIN, Math.min(TB_GATE_MAX, Math.round(v)));
+          range.value = tbGatePct;
+          range.style.setProperty("--fill",
+            ((tbGatePct - TB_GATE_MIN) / (TB_GATE_MAX - TB_GATE_MIN) * 100).toFixed(1) + "%");
+          var val = el.querySelector("#tbGateVal");
+          if (val) val.textContent = tbGatePct;
+          if (data.fakeMaxes && data.fakeMaxes.length) {
+            tbApplyGate(data, tbGatePct);
+            lastTrueTop = data.top;
+            var pinnedPwds = {};
+            state.pins.forEach(function (x) { pinnedPwds[x.pwd] = true; });
+            var body = el.querySelector("#tbBody");
+            if (body) { body.innerHTML = tbBodyHtml(data, cutoff, pinnedPwds); tbBindPins(el); }
+          }
+        }
+        range.addEventListener("input", function () { applyGatePct(+range.value); });
+        Array.prototype.forEach.call(el.querySelectorAll("[data-tb-gate-step]"), function (btn) {
+          btn.addEventListener("click", function () {
+            applyGatePct(tbGatePct + parseInt(btn.getAttribute("data-tb-gate-step"), 10));
+          });
+        });
+      }
+      function tbBodyHtml(data, cutoff, pinnedPwds) {
+        var html = "";
         html += '<div class="tb-stats-line">' + (data.fakePending
             ? '<span class="tb-big">…</span>真前 10 计算中'
             : '<span class="tb-big">' + data.top.length + "</span>个进真前 10" +
@@ -5557,7 +5703,7 @@ function renderLibrary(){
             : (data.fakeB
               ? "再把每天的有效标签打乱、整套重跑 " + data.fakeB + " 次" +
                 (data.fakeB < 400 ? "（太慢自动降的次数）" : "") +
-                "，赢过假榜冠军 95% 分位" +
+                "，赢过假榜冠军 " + tbGatePct + "% 分位" +
                 (data.fakeThreshold !== null && data.fakeThreshold !== undefined
                   ? "（" + (data.fakeThreshold * 100).toFixed(1) + " 分）" : "") +
                 "才进真前 10。"
@@ -5650,14 +5796,7 @@ function renderLibrary(){
             }).join("") + "</div></details>";
         });
         html += "</details>";
-        html += "</div>";
-        el.innerHTML = html;
-        Array.prototype.forEach.call(el.querySelectorAll("[data-tb-pin]"), function (btn) {
-          btn.addEventListener("click", function () {
-            var c = lastTrueTop[parseInt(btn.getAttribute("data-tb-pin"), 10)];
-            if (c) togglePinCombo({ selMap: c.slimSel, n: c.slim.n, win: c.slim.win });
-          });
-        });
+        return html;
       }
       function pwdFlatForSel(selMap) {
         var parts = [];
