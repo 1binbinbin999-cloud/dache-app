@@ -778,51 +778,6 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
       .pin-toggle-mark { color: var(--gold); font-size: 13px; line-height: 1; flex: none; transition: transform .15s; }
       .pin-card.is-open .pin-toggle-mark { transform: rotate(180deg); }
       .pin-detail { margin-top: 8px; }
-      /* 占问记录左边卦象可点：跳到手动选卦并预选上下卦和动爻 */
-      .rec-hexbtn {
-        background: transparent;
-        border: none;
-        padding: 6px;
-        margin: -6px;
-        border-radius: 8px;
-        cursor: pointer;
-        -webkit-tap-highlight-color: transparent;
-      }
-      .rec-hexbtn:hover, .rec-hexbtn:active { background: rgba(217, 180, 92, .12); }
-      .rec-hexbtn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-      /* 真榜门槛调节器：默认95，50–99可拖即时重判，只存内存 */
-      .tb-gate {
-        margin-top: 12px;
-        padding: 12px 14px;
-        background: #111A2B;
-        border: 1px solid #34415D;
-        border-radius: 10px;
-      }
-      .tb-gate-row { display: flex; align-items: center; gap: 12px; }
-      .tb-gate-label { font-weight: 700; white-space: nowrap; }
-      .tb-gate-val { font-size: 26px; font-weight: 900; color: var(--gold); white-space: nowrap; font-variant-numeric: tabular-nums; }
-      .tb-gate-unit { font-size: 13px; color: var(--dim); white-space: nowrap; }
-      .tb-gate-step {
-        flex: none; width: 36px; height: 36px; min-height: 36px;
-        border-radius: 50%; font-size: 18px; line-height: 1;
-        background: transparent; border: 1px solid #34415D; color: var(--ink);
-        cursor: pointer; -webkit-tap-highlight-color: transparent;
-      }
-      .tb-gate input[type="range"] {
-        flex: 1 1 auto; min-width: 0; height: 6px; border-radius: 3px;
-        -webkit-appearance: none; appearance: none; outline: none;
-        background: linear-gradient(to right, var(--gold) var(--fill, 92%), #34415D var(--fill, 92%));
-      }
-      .tb-gate input[type="range"]::-webkit-slider-thumb {
-        -webkit-appearance: none; appearance: none;
-        width: 26px; height: 26px; border-radius: 50%;
-        background: var(--gold); border: none; cursor: pointer;
-      }
-      .tb-gate input[type="range"]::-moz-range-thumb {
-        width: 26px; height: 26px; border-radius: 50%;
-        background: var(--gold); border: none; cursor: pointer;
-      }
-      .tb-gate-scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--dim); margin-top: 6px; }
       @media (prefers-reduced-motion: reduce) {
         .pin-toggle-mark { transition: none; }
       }
@@ -1974,6 +1929,35 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
       footer { color: #A6A79C; border-top-color: #3A403A; }
 
 }
+</style>
+<style>
+/* 更新内容二：解卦记录卦象按钮去灰框（预览版整段照抄，须在 #view-lab 嵌套外，否则解卦页不生效） */
+.rec-hexbtn{display:block;-webkit-appearance:none;appearance:none;background:transparent;border:0;box-shadow:none;color:inherit;font:inherit;padding:6px;margin:-6px;border-radius:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rec-hexbtn .hexfig{display:block}
+.rec-hexbtn:hover{background:var(--surface2)}
+.rec-hexbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rec-hexbtn:active{background:var(--accent-soft)}
+/* 更新内容一：真榜门槛调节器滑杆（预览版整段照抄，写全选择器在嵌套外，防全局 input 撑高） */
+#view-lab .tb-gate { margin-top: 12px; padding: 12px 14px; background: #202321; border: 1px solid #3A403A; border-radius: 10px; }
+#view-lab .tb-gate-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+#view-lab .tb-gate-lab { font-size: 14px; font-weight: 700; color: #F1E8D5; }
+#view-lab .tb-gate-val { font-size: 13px; color: #A6A79C; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#view-lab .tb-gate-val b { font-size: 26px; font-weight: 800; color: #D9B45C; line-height: 1; margin-right: 2px; }
+#view-lab .tb-gate-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+#view-lab .tb-gate-step { flex: none; width: 38px; height: 38px; min-height: 38px; padding: 0; border-radius: 8px; background: #292E2A; border: 1px solid #3A403A; color: #F1E8D5; font-size: 20px; line-height: 1; -webkit-appearance: none; appearance: none; box-shadow: none; }
+#view-lab .tb-gate-step:active { border-color: #A88B52; }
+#view-lab .tb-gate input[type="range"] { flex: 1 1 auto; min-width: 0; width: auto; height: 38px; min-height: 38px; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; -webkit-appearance: none; appearance: none; cursor: pointer; background: linear-gradient(90deg, #A88B52 var(--fill, 92%), #3A403A var(--fill, 92%)) center / 100% 6px no-repeat; }
+#view-lab .tb-gate input[type="range"]::-webkit-slider-runnable-track { height: 6px; border: 0; background: transparent; }
+#view-lab .tb-gate input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 26px; height: 26px; margin-top: -10px; border-radius: 50%; background: #F1E8D5; border: 3px solid #A88B52; box-shadow: 0 1px 4px rgba(0,0,0,.55); }
+#view-lab .tb-gate input[type="range"]::-moz-range-track { height: 6px; border: 0; background: transparent; }
+#view-lab .tb-gate input[type="range"]::-moz-range-progress { height: 6px; background: transparent; }
+#view-lab .tb-gate input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #F1E8D5; border: 3px solid #A88B52; box-shadow: 0 1px 4px rgba(0,0,0,.55); }
+#view-lab .tb-gate input[type="range"]:focus-visible { outline: 2px solid #A88B52; outline-offset: 2px; }
+#view-lab .tb-gate-scale { display: flex; justify-content: space-between; margin: 0 48px; font-size: 12px; color: #A6A79C; font-variant-numeric: tabular-nums; }
+/* 正式版一行布局适配：正式版 HTML 是标签+滑杆+数字一行（预览版两行），数字无 <b> 包裹，补回大字金色 */
+#view-lab .tb-gate-label { font-size: 14px; font-weight: 700; color: #F1E8D5; white-space: nowrap; }
+#view-lab .tb-gate-val { font-size: 26px; font-weight: 800; color: #D9B45C; line-height: 1; }
+#view-lab .tb-gate-unit { font-size: 13px; color: #A6A79C; white-space: nowrap; }
 </style>
 </head>
 <body>
