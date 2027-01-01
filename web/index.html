@@ -1958,6 +1958,27 @@ footer{border-top:1px solid var(--border);margin-top:48px;padding:18px 0;color:v
 #view-lab .tb-gate-label { font-size: 14px; font-weight: 700; color: #F1E8D5; white-space: nowrap; }
 #view-lab .tb-gate-val { font-size: 26px; font-weight: 800; color: #D9B45C; line-height: 1; }
 #view-lab .tb-gate-unit { font-size: 13px; color: #A6A79C; white-space: nowrap; }
+/* v0.1.23 更新内容一：调节器改两行布局轨道加长（预览版已验证，正式版 HTML 不动，只加 CSS；须带 #view-lab 前缀压过现有规则） */
+#view-lab .tb-gate-row { flex-wrap: wrap; row-gap: 3px; margin-top: 0; }
+#view-lab .tb-gate-row::after { content: ""; flex-basis: 100%; order: 2; }
+#view-lab .tb-gate-label, #view-lab .tb-gate-val, #view-lab .tb-gate-unit { order: 1; white-space: nowrap; }
+#view-lab .tb-gate-val { margin-left: auto; }
+#view-lab .tb-gate-step, #view-lab .tb-gate-row input[type="range"] { order: 3; }
+/* v0.1.23 更新内容二：调节器拖动框去掉及同类点选框（预览版整段照抄；只留文字输入框/文本域聚焦描边） */
+button, [role="button"], select, summary, label.filebtn, input[type="range"], input[type="file"], input[type="checkbox"], input[type="radio"] { -webkit-tap-highlight-color: transparent; }
+button:focus, button:focus-visible, button:active,
+[role="button"]:focus, [role="button"]:focus-visible, [role="button"]:active,
+select:focus, select:focus-visible, select:active,
+summary:focus, summary:focus-visible, summary:active,
+label.filebtn:focus, label.filebtn:focus-visible, label.filebtn:active,
+input[type="range"]:focus, input[type="range"]:focus-visible, input[type="range"]:active,
+input[type="file"]:focus, input[type="file"]:focus-visible, input[type="file"]:active { outline: none; box-shadow: none; }
+#view-lab .tb-gate input[type="range"] { outline: none; -webkit-tap-highlight-color: transparent; }
+#view-lab .tb-gate input[type="range"]:focus, #view-lab .tb-gate input[type="range"]:focus-visible, #view-lab .tb-gate input[type="range"]:active { outline: none; box-shadow: none; }
+#view-lab .tb-gate-step:focus, #view-lab .tb-gate-step:focus-visible, #view-lab .tb-gate-step:active { outline: none; box-shadow: none; border-color: #3A403A; }
+.rec-hexbtn:focus, .rec-hexbtn:focus-visible, .rec-hexbtn:active { outline: none; box-shadow: none; }
+.rank-row:focus-visible { border-color: var(--line); outline: none; box-shadow: none; }
+.dropzone:focus-visible { border-color: var(--border); outline: none; box-shadow: none; }
 </style>
 </head>
 <body>
